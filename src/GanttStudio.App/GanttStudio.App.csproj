@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Allows building the Windows app from Linux/macOS (CI and development containers). -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>$(AppExecutableName)</AssemblyName>
+    <RootNamespace>GanttStudio.App</RootNamespace>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Title>$(ProductDisplayName)</Title>
+    <Description>Gantt chart planner and editor for Windows.</Description>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+  </PropertyGroup>
+
+  <!-- Self-contained single-file publish (no .NET runtime needed on the target PC). -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GanttStudio.Core\GanttStudio.Core.csproj" />
+    <ProjectReference Include="..\GanttStudio.Data\GanttStudio.Data.csproj" />
+    <ProjectReference Include="..\GanttStudio.Rendering\GanttStudio.Rendering.csproj" />
+    <ProjectReference Include="..\GanttStudio.Export\GanttStudio.Export.csproj" />
+    <ProjectReference Include="..\GanttStudio.ViewModels\GanttStudio.ViewModels.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\AppIcon.png" />
+  </ItemGroup>
+</Project>

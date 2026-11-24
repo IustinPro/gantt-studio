@@ -74,6 +74,10 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
     }
 
     internal MainViewModel Main { get; }
+
+    /// <summary>The main window view-model (for bindings to application commands).</summary>
+    public MainViewModel Shell => Main;
+
     public ProjectDocument Document { get; }
 
     /// <summary>Identifies this editing session for crash recovery.</summary>
@@ -83,7 +87,18 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
     public OverviewViewModel Overview { get; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ActiveTab))]
     private SheetViewModel? _activeSheet;
+
+    /// <summary>The selected sheet in the sidebar list.</summary>
+    public SheetTabViewModel? ActiveTab
+    {
+        get => Sheets.FirstOrDefault(t => t.Id == ActiveSheet?.SheetId);
+        set
+        {
+            if (value is not null && value.Id != ActiveSheet?.SheetId) Activate(value.Id);
+        }
+    }
 
     public string ProjectName => Document.Project.Name;
     public string? FilePath => Document.FilePath;
@@ -103,13 +118,13 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
                 : ActiveSheet is { } a && Document.Project.FindSheet(a.SheetId) is not null ? a.SheetId
                 : Document.Project.Sheets[0].Id;
             if (ActiveSheet?.SheetId != target) Activate(target);
-            else ActiveSheet.Refresh();
+            else ActiveSheet.RequestRefresh();
         }
         else if (e.Kind != DocumentChangeKind.Saved)
         {
             SyncSheets();
             if (ActiveSheet is { } a && Document.Project.FindSheet(a.SheetId) is null) Activate(Document.Project.Sheets[0].Id);
-            else ActiveSheet?.Refresh();
+            else ActiveSheet?.RequestRefresh();
         }
         Overview.Refresh();
         OnPropertyChanged(nameof(ProjectName));
@@ -132,6 +147,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
             else if (Sheets.IndexOf(existing) != i) Sheets.Move(Sheets.IndexOf(existing), i);
         }
         foreach (var t in Sheets) t.Raise();
+        OnPropertyChanged(nameof(ActiveTab));
         foreach (var stale in _sheetVms.Keys.Where(k => !ids.Contains(k)).ToList())
         {
             _sheetVms[stale].Dispose();

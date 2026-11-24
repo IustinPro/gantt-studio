@@ -36,5 +36,8 @@ public static class Choices
         new(Core.Model.DurationMode.CalendarDays, "Calendar days"),
     ];
 
+    /// <summary>Width of the mini progress bar in the task table.</summary>
+    public static double ProgressBarWidth => 30d;
+
     public static IReadOnlyList<string> FontFamilies { get; } = ["Segoe UI", "Segoe UI Variable Text", "Calibri", "Arial", "Verdana", "Bahnschrift", "Georgia", "Cambria", "Consolas"];
 }

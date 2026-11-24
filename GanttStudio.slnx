@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/GanttStudio.App/GanttStudio.App.csproj" />
     <Project Path="src/GanttStudio.Core/GanttStudio.Core.csproj" />
     <Project Path="src/GanttStudio.Data/GanttStudio.Data.csproj" />
     <Project Path="src/GanttStudio.Export/GanttStudio.Export.csproj" />

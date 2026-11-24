@@ -1,0 +1,22 @@
+<c:DialogWindow x:Class="GanttStudio.App.Views.Dialogs.RenameProjectDialog"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="clr-namespace:GanttStudio.App.Controls"
+                Title="Rename project" Width="440" SizeToContent="Height">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" MinWidth="90" IsCancel="True" Command="{Binding CancelCommand}" />
+                <Button Content="{Binding AcceptText}" MinWidth="90" Margin="8,0,0,0" Style="{StaticResource Btn.Primary}" IsDefault="True" Command="{Binding AcceptCommand}" />
+            </StackPanel>
+        </Border>
+        <StackPanel Margin="24,0,24,22">
+            <TextBlock Text="Project name" Style="{StaticResource Text.Label}" />
+            <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" c:TextBoxBehaviors.SelectAllOnFocus="True" />
+            <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Danger}" Margin="0,6,0,0" Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
+            <CheckBox Margin="0,14,0,0" IsChecked="{Binding RenameFile}" Visibility="{Binding HasFile, Converter={StaticResource BoolToVis}}">
+                <TextBlock TextWrapping="Wrap"><Run Text="Also rename the file " /><Run Text="{Binding CurrentFileName, Mode=OneWay}" Foreground="{DynamicResource Text.Secondary}" /></TextBlock>
+            </CheckBox>
+        </StackPanel>
+    </DockPanel>
+</c:DialogWindow>

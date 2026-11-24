@@ -1,0 +1,188 @@
+<c:DialogWindow x:Class="GanttStudio.App.Views.Dialogs.SettingsDialog"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="clr-namespace:GanttStudio.App.Controls"
+                Title="Settings" Width="680" Height="720" ResizeMode="CanResize" MinHeight="420">
+    <c:DialogWindow.Resources>
+        <Style x:Key="Group" TargetType="TextBlock" BasedOn="{StaticResource Text.Overline}">
+            <Setter Property="Margin" Value="0,24,0,12" />
+        </Style>
+        <Style x:Key="Row" TargetType="Grid">
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+    </c:DialogWindow.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+            <Grid>
+                <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Danger}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,220,0" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" MinWidth="90" IsCancel="True" Command="{Binding CancelCommand}" />
+                    <Button Content="{Binding AcceptText}" MinWidth="90" Margin="8,0,0,0" Style="{StaticResource Btn.Primary}" IsDefault="True" Command="{Binding AcceptCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,0,24,24">
+                <TextBlock Text="APPEARANCE" Style="{StaticResource Group}" Margin="0,4,0,12" />
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Theme" VerticalAlignment="Center" />
+                    <Border Grid.Column="1" Background="{DynamicResource Bg.Subtle}" CornerRadius="7" Padding="3" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Radio.Segment}" Content="Match Windows" GroupName="Theme" IsChecked="{Binding Theme, Converter={StaticResource Equals}, ConverterParameter=System}" />
+                            <RadioButton Style="{StaticResource Radio.Segment}" Content="Light" MinWidth="64" GroupName="Theme" IsChecked="{Binding Theme, Converter={StaticResource Equals}, ConverterParameter=Light}" />
+                            <RadioButton Style="{StaticResource Radio.Segment}" Content="Dark" MinWidth="64" GroupName="Theme" IsChecked="{Binding Theme, Converter={StaticResource Equals}, ConverterParameter=Dark}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Chart theme for new sheets" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding ChartThemes}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding ChartThemeId}" />
+                </Grid>
+
+                <TextBlock Text="DATES AND SCHEDULING" Style="{StaticResource Group}" />
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Date format" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1">
+                        <ComboBox ItemsSource="{Binding DateFormatOptions}" DisplayMemberPath="Description" SelectedValuePath="Format" SelectedValue="{Binding DateFormat}" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,5,0,0"><Run Text="Today: " /><Run Text="{Binding DateFormatPreview, Mode=OneWay}" /></TextBlock>
+                    </StackPanel>
+                </Grid>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Working days" VerticalAlignment="Center" />
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding WorkingDays}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ToggleButton Style="{StaticResource Toggle.Pill}" Content="{Binding Label}" IsChecked="{Binding IsWorking}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Count durations in" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding DurationModes}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DurationMode}" />
+                </Grid>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Default task duration (days)" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Width="90" HorizontalAlignment="Left" Text="{Binding DefaultDuration, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="When a start date changes" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding StartBehaviors}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding StartBehavior}" />
+                </Grid>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="When a duration changes" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding DurationBehaviors}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DurationBehavior}" />
+                </Grid>
+                <CheckBox Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding AutoSchedule}"
+                          Content="Move linked tasks automatically in new projects (successors follow their predecessors)" />
+
+                <TextBlock Text="FILES AND AUTOSAVE" Style="{StaticResource Group}" />
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Default project folder" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding ProjectLocation, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Grid.Column="2" Content="Browse…" Margin="6,0,0,0" Command="{Binding BrowseLocationCommand}" />
+                </Grid>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Autosave" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding AutosaveChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding AutosaveMinutes}" />
+                </Grid>
+                <CheckBox Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding AutosaveToFile}"
+                          Content="Autosave also writes to the project file (otherwise only a recovery copy is kept)" />
+                <CheckBox Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding ReopenLast}" Content="Reopen the last project when starting" Margin="0,4,0,0" />
+
+                <TextBlock Text="EXPORT DEFAULTS" Style="{StaticResource Group}" />
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Format" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding ExportFormats}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ExportFormat}" />
+                </Grid>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Image resolution (DPI)" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding DpiChoices}" SelectedItem="{Binding ExportDpi}" />
+                </Grid>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Page size" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding PageSizes}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ExportPageSize}" />
+                </Grid>
+                <CheckBox Style="{StaticResource CheckBox.Switch}" Content="Landscape pages" IsChecked="{Binding ExportLandscape}" />
+                <CheckBox Style="{StaticResource CheckBox.Switch}" Content="Include a legend" IsChecked="{Binding ExportLegend}" />
+                <CheckBox Style="{StaticResource CheckBox.Switch}" Content="Include a footer with page numbers" IsChecked="{Binding ExportFooter}" />
+                <CheckBox Style="{StaticResource CheckBox.Switch}" Content="Include notes and descriptions" IsChecked="{Binding ExportNotes}" />
+                <CheckBox Style="{StaticResource CheckBox.Switch}" Content="Use a white background" IsChecked="{Binding ExportWhite}" />
+
+                <TextBlock Text="KEYBOARD SHORTCUTS" Style="{StaticResource Group}" />
+                <ItemsControl ItemsSource="{Binding Shortcuts}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Action}" FontSize="12.5" />
+                                <TextBlock Grid.Column="1" Text="{Binding Keys}" FontSize="12" Foreground="{DynamicResource Text.Secondary}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</c:DialogWindow>

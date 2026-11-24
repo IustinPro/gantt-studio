@@ -82,7 +82,11 @@ public sealed partial class SettingsViewModel : DialogViewModel
     public IReadOnlyList<int> DpiChoices { get; } = [96, 150, 200, 300, 600];
     public IReadOnlyList<Choice<PageSizeKind>> PageSizes { get; } =
         Enum.GetValues<PageSizeKind>().Select(p => new Choice<PageSizeKind>(p, Export.PageSizes.Display(p))).ToList();
-    public IReadOnlyList<int> AutosaveChoices { get; } = [0, 1, 2, 5, 10, 15, 30];
+    public IReadOnlyList<Choice<int>> AutosaveChoices { get; } =
+    [
+        new(0, "Off"), new(1, "Every minute"), new(2, "Every 2 minutes"), new(5, "Every 5 minutes"),
+        new(10, "Every 10 minutes"), new(15, "Every 15 minutes"), new(30, "Every 30 minutes"),
+    ];
     public IReadOnlyList<Shortcut> Shortcuts => ShortcutReference.All;
     public System.Collections.ObjectModel.ObservableCollection<WeekdayOption> WorkingDays { get; } = [];
 

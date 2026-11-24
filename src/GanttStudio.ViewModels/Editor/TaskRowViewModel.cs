@@ -129,6 +129,7 @@ public sealed class TaskRowViewModel : ObservableObject
     public string StatusText => _s.Status.ToDisplay();
     public string PriorityText => IsSection ? string.Empty : _s.Priority.ToDisplay();
     public string KindText => _s.Kind.ToDisplay();
+    public string DateFormat => _s.DateFormat;
     public DateOnly StartValue => _s.Start;
     public DateOnly FinishValue => _s.Finish;
     public int DurationValue => _s.Duration;

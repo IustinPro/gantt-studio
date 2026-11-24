@@ -52,6 +52,9 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
 
     internal WorkspaceViewModel Workspace { get; }
     internal MainViewModel Main => Workspace.Main;
+
+    /// <summary>The main window view-model (for bindings to application commands).</summary>
+    public MainViewModel Shell => Workspace.Main;
     internal ProjectDocument Doc => Workspace.Document;
     internal AppServices Services => Main.Services;
     public Guid SheetId { get; }
@@ -91,6 +94,31 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
     public event EventHandler<DateScrollRequest>? ScrollToDateRequested;
 
     // ------------------------------------------------------------------ refresh
+
+    private bool _refreshPending;
+
+    /// <summary>
+    /// Set by the view while the task table commits a cell edit, so that rows are not added or
+    /// removed in the middle of the grid's edit transaction; the refresh runs right after.
+    /// </summary>
+    public bool DeferRefresh { get; set; }
+
+    /// <summary>Refreshes now, or as soon as the current cell edit has finished.</summary>
+    public void RequestRefresh()
+    {
+        if (!DeferRefresh)
+        {
+            Refresh();
+            return;
+        }
+        if (_refreshPending) return;
+        _refreshPending = true;
+        Services.Dispatcher.Post(() =>
+        {
+            _refreshPending = false;
+            Refresh();
+        });
+    }
 
     /// <summary>Rebuilds analysis, chart model and the visible rows from the document.</summary>
     public void Refresh()
@@ -140,6 +168,8 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(HasIssues));
             OnPropertyChanged(nameof(PixelsPerDay));
             OnPropertyChanged(nameof(ZoomName));
+            OnPropertyChanged(nameof(HeaderHeight));
+            OnPropertyChanged(nameof(RowHeight));
             OnPropertyChanged(nameof(CategoryChoices));
             OnPropertyChanged(nameof(ResourceSuggestions));
             Inspector.Refresh();
@@ -163,12 +193,11 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
 
     private ChartModel BuildChart()
     {
+        // The editor always draws on the application's own light or dark surface so the chart
+        // matches the task table; a theme's presentation background is used for exports.
         var sheet = Sheet;
         var theme = Main.ResolveTheme(sheet.Chart.ThemeId);
-        ChartSurface surface;
-        if (Main.IsDarkTheme) surface = ChartSurface.Dark;
-        else surface = theme.Surface.IsDark ? ChartSurface.Light : theme.Surface;
-        var style = ChartStyle.Resolve(sheet.Chart, theme, surface, Main.IsDarkTheme ? null : sheet.Chart.BackgroundColor);
+        var style = ChartStyle.Resolve(sheet.Chart, theme, Main.IsDarkTheme ? ChartSurface.Dark : ChartSurface.Light, null);
         return ChartModelBuilder.Build(Project, sheet, Analysis, style, new ChartBuildOptions
         {
             RespectCollapsed = _visibleIds is null,
@@ -176,6 +205,18 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
             Today = Today,
         });
     }
+
+    /// <summary>Header height of the chart, used by the table so both headers line up.</summary>
+    public double HeaderHeight => Chart.Style.HeaderHeight;
+
+    /// <summary>Row height shared by the table and the chart.</summary>
+    public double RowHeight => Sheet.Chart.RowHeight;
+
+    /// <summary>First visible day of the timeline (view state kept per sheet while the app runs).</summary>
+    public double? ViewStartDay { get; set; }
+
+    /// <summary>Vertical scroll position in pixels (view state).</summary>
+    public double ScrollY { get; set; }
 
     // ------------------------------------------------------------------ categories / suggestions
 
@@ -189,6 +230,7 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
     // ------------------------------------------------------------------ selection
 
     public IReadOnlyCollection<Guid> SelectedIds => _selection;
+    public IReadOnlySet<Guid> SelectedSet => _selection;
     public int SelectionCount => _selection.Count;
     public bool HasSelection => _selection.Count > 0;
     public TaskRowViewModel? PrimaryRow => _primary is { } id && _rowCache.TryGetValue(id, out var r) ? r : null;
@@ -930,6 +972,24 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
     }
 
     public string ZoomName => ZoomPresets.Nearest(PixelsPerDay);
+
+    /// <summary>Remembers a column width changed by the user (view state).</summary>
+    public void SetColumnWidth(string key, double width)
+    {
+        if (!double.IsFinite(width) || width < 20) return;
+        var current = Sheet.Chart.Column(key).Width;
+        if (Math.Abs(current - width) < 0.5) return;
+        Doc.ApplyViewChange(p => p.FindSheet(SheetId)!.Chart.Column(key).Width = Math.Round(width));
+    }
+
+    /// <summary>Remembers the width of the task table pane (view state).</summary>
+    public void SetTableWidth(double width)
+    {
+        if (!double.IsFinite(width) || width < 100) return;
+        Doc.ApplyViewChange(p => p.FindSheet(SheetId)!.Chart.TableWidth = Math.Round(width));
+    }
+
+    public double TableWidth => Sheet.Chart.TableWidth;
 
     [RelayCommand]
     public void ZoomIn() => PixelsPerDay = ZoomPresets.Step(PixelsPerDay, +1);

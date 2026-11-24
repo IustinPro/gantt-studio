@@ -187,6 +187,37 @@ public sealed partial class TaskInspectorViewModel : ObservableObject
 
     // ------------------------------------------------------------------ bulk edits for multi-selection
 
+    /// <summary>Combo-box friendly setters: choosing a value applies it to every selected row.</summary>
+    public Choice<WorkStatus>? BulkStatusChoice
+    {
+        get => null;
+        set
+        {
+            if (value is not null) BulkStatus(value);
+            OnPropertyChanged();
+        }
+    }
+
+    public Choice<TaskPriority>? BulkPriorityChoice
+    {
+        get => null;
+        set
+        {
+            if (value is not null) BulkPriority(value);
+            OnPropertyChanged();
+        }
+    }
+
+    public Choice<Guid>? BulkCategoryChoice
+    {
+        get => null;
+        set
+        {
+            if (value is not null) BulkCategory(value);
+            OnPropertyChanged();
+        }
+    }
+
     [RelayCommand]
     private void BulkStatus(Choice<WorkStatus>? choice)
     {

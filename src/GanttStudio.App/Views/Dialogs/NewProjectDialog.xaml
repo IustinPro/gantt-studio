@@ -1,0 +1,70 @@
+<c:DialogWindow x:Class="GanttStudio.App.Views.Dialogs.NewProjectDialog"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="clr-namespace:GanttStudio.App.Controls"
+                Title="New project" Width="620" SizeToContent="Height">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+            <Grid>
+                <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,220,0" FontSize="12.5" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" MinWidth="90" IsCancel="True" Command="{Binding CancelCommand}" />
+                    <Button Content="{Binding AcceptText}" MinWidth="130" Margin="8,0,0,0" Style="{StaticResource Btn.Primary}" IsDefault="True" Command="{Binding AcceptCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <StackPanel Margin="24,0,24,22">
+            <TextBlock Text="Project name" Style="{StaticResource Text.Label}" />
+            <TextBox x:Name="NameBox" Style="{StaticResource TextBox.Title}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" c:TextBoxBehaviors.SelectAllOnFocus="True" />
+
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="190" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Save in" Style="{StaticResource Text.Label}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Grid.Column="1" Content="Browse…" Margin="6,0,0,0" Command="{Binding BrowseFolderCommand}" />
+                    </Grid>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Start date" Style="{StaticResource Text.Label}" />
+                    <c:DateBox x:Name="StartBox" />
+                </StackPanel>
+            </Grid>
+            <TextBlock Style="{StaticResource Text.Caption}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis">
+                <Run Text="Saved as " /><Run Text="{Binding FilePath, Mode=OneWay}" />
+            </TextBlock>
+
+            <TextBlock Text="Start with" Style="{StaticResource Text.Label}" Margin="0,18,0,8" />
+            <ListBox ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" Style="{StaticResource ListBox.Plain}" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource ListBoxItem.Plain}">
+                        <Setter Property="Margin" Value="0,0,6,6" />
+                        <Setter Property="Padding" Value="12,10" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </StackPanel>
+    </DockPanel>
+</c:DialogWindow>

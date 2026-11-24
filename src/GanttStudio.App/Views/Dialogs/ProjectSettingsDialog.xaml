@@ -1,0 +1,139 @@
+<c:DialogWindow x:Class="GanttStudio.App.Views.Dialogs.ProjectSettingsDialog"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="clr-namespace:GanttStudio.App.Controls"
+                Title="Project settings" Width="660" Height="740" ResizeMode="CanResize" MinHeight="420">
+    <c:DialogWindow.Resources>
+        <Style x:Key="Group" TargetType="TextBlock" BasedOn="{StaticResource Text.Overline}">
+            <Setter Property="Margin" Value="0,24,0,12" />
+        </Style>
+    </c:DialogWindow.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+            <Grid>
+                <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Danger}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,220,0" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" MinWidth="90" IsCancel="True" Command="{Binding CancelCommand}" />
+                    <Button Content="{Binding AcceptText}" MinWidth="90" Margin="8,0,0,0" Style="{StaticResource Btn.Primary}" IsDefault="True" Command="{Binding AcceptCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,0,24,24">
+                <TextBlock Text="DETAILS" Style="{StaticResource Group}" Margin="0,4,0,12" />
+                <TextBlock Text="Project name" Style="{StaticResource Text.Label}" />
+                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="Subtitle (shown under the title in exports)" Style="{StaticResource Text.Label}" Margin="0,12,0,5" />
+                <TextBox Text="{Binding Subtitle, UpdateSourceTrigger=PropertyChanged}" c:Ui.Hint="e.g. Moulding, assembly and delivery schedule" />
+                <TextBlock Text="Prepared by" Style="{StaticResource Text.Label}" Margin="0,12,0,5" />
+                <TextBox Text="{Binding Owner, UpdateSourceTrigger=PropertyChanged}" c:Ui.Hint="Your name or team" />
+                <TextBlock Text="Description" Style="{StaticResource Text.Label}" Margin="0,12,0,5" />
+                <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Text="PROJECT DATES" Style="{StaticResource Group}" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Planned start" Style="{StaticResource Text.Label}" />
+                        <c:DateBox Text="{Binding StartDate, Converter={StaticResource DateText}}" DateFormat="d MMM yyyy" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Target end (optional)" Style="{StaticResource Text.Label}" />
+                        <c:DateBox Text="{Binding EndDate, Converter={StaticResource DateText}}" DateFormat="d MMM yyyy" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="New tasks start on the planned start date. Tasks outside these dates are flagged for review." />
+
+                <TextBlock Text="WORKING TIME" Style="{StaticResource Group}" />
+                <TextBlock Text="Working days" Style="{StaticResource Text.Label}" />
+                <ItemsControl ItemsSource="{Binding WorkingDays}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ToggleButton Style="{StaticResource Toggle.Pill}" Content="{Binding Label}" IsChecked="{Binding IsWorking}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Count durations in" Style="{StaticResource Text.Label}" />
+                        <ComboBox ItemsSource="{Binding DurationModes}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DurationMode}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Weeks start on" Style="{StaticResource Text.Label}" />
+                        <ComboBox ItemsSource="{Binding WeekStarts}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding WeekStart}" />
+                    </StackPanel>
+                </Grid>
+                <CheckBox Style="{StaticResource CheckBox.Switch}" Margin="0,14,0,0" IsChecked="{Binding AutoSchedule}"
+                          Content="Move linked tasks automatically when their predecessors change" />
+
+                <TextBlock Text="NON-WORKING DAYS" Style="{StaticResource Group}" />
+                <TextBlock Text="Holidays and shutdowns are skipped when durations are counted in working days." Style="{StaticResource Text.Secondary}" Margin="0,0,0,10" />
+                <ItemsControl ItemsSource="{Binding Holidays}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="170" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <c:DateBox Text="{Binding Date, Converter={StaticResource DateText}}" DateFormat="d MMM yyyy" />
+                                <TextBox Grid.Column="1" Margin="6,0,0,0" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" c:Ui.Hint="Name" />
+                                <Button Grid.Column="2" Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Delete}" Margin="4,0,0,0" ToolTip="Remove"
+                                        Command="{Binding DataContext.RemoveHolidayCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button HorizontalAlignment="Left" Command="{Binding AddHolidayCommand}" Margin="0,4,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Add}" FontSize="12" />
+                        <TextBlock Text="Add non-working day" Margin="8,0,0,0" />
+                    </StackPanel>
+                </Button>
+
+                <TextBlock Text="CATEGORIES" Style="{StaticResource Group}" />
+                <TextBlock Text="Categories group related tasks. Choose “By category” bar colours in the Format panel to colour bars by category." Style="{StaticResource Text.Secondary}" Margin="0,0,0,10" />
+                <ItemsControl ItemsSource="{Binding Categories}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <c:ColorPickerButton SwatchSize="22" SelectedColor="{Binding ColorHex}"
+                                                     Swatches="{Binding DataContext.Swatches, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                <TextBox Grid.Column="1" Margin="6,0,0,0" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" c:Ui.Hint="Category name" />
+                                <Button Grid.Column="2" Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Delete}" Margin="4,0,0,0" ToolTip="Remove"
+                                        Command="{Binding DataContext.RemoveCategoryCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button HorizontalAlignment="Left" Command="{Binding AddCategoryCommand}" Margin="0,4,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Add}" FontSize="12" />
+                        <TextBlock Text="Add category" Margin="8,0,0,0" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</c:DialogWindow>

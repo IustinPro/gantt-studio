@@ -1,0 +1,106 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Light theme: warm off-white surfaces, charcoal text, petrol accent. Every key must exist in both colour dictionaries. -->
+    <Color x:Key="C.Bg.Window">#F4F2EE</Color>
+    <Color x:Key="C.Bg.Chrome">#EDEAE5</Color>
+    <Color x:Key="C.Bg.Sidebar">#F1EEE9</Color>
+    <Color x:Key="C.Bg.Surface">#FFFFFF</Color>
+    <Color x:Key="C.Bg.SurfaceAlt">#FAF8F5</Color>
+    <Color x:Key="C.Bg.Subtle">#ECE9E4</Color>
+    <Color x:Key="C.Bg.Hover">#EFECE7</Color>
+    <Color x:Key="C.Bg.Pressed">#E5E1DA</Color>
+    <Color x:Key="C.Bg.Input">#FFFFFF</Color>
+    <Color x:Key="C.Bg.InputHover">#FCFBF9</Color>
+    <Color x:Key="C.Bg.Tooltip">#2D2C2A</Color>
+    <Color x:Key="C.Bg.Overlay">#66000000</Color>
+    <Color x:Key="C.Bg.Popup">#FFFFFF</Color>
+    <Color x:Key="C.Border.Default">#E2DED7</Color>
+    <Color x:Key="C.Border.Subtle">#ECE8E2</Color>
+    <Color x:Key="C.Border.Strong">#D3CDC4</Color>
+    <Color x:Key="C.Border.Input">#D9D4CC</Color>
+    <Color x:Key="C.Text.Primary">#2B2A28</Color>
+    <Color x:Key="C.Text.Secondary">#68655F</Color>
+    <Color x:Key="C.Text.Tertiary">#97938C</Color>
+    <Color x:Key="C.Text.Disabled">#B5B0A8</Color>
+    <Color x:Key="C.Text.OnAccent">#FFFFFF</Color>
+    <Color x:Key="C.Text.Tooltip">#F4F2EE</Color>
+    <Color x:Key="C.Accent">#2E6B7A</Color>
+    <Color x:Key="C.Accent.Hover">#275D6A</Color>
+    <Color x:Key="C.Accent.Pressed">#214F5A</Color>
+    <Color x:Key="C.Accent.Soft">#E2EDEF</Color>
+    <Color x:Key="C.Accent.SoftHover">#D4E5E8</Color>
+    <Color x:Key="C.Accent.Text">#256070</Color>
+    <Color x:Key="C.Danger">#C2453D</Color>
+    <Color x:Key="C.Danger.Hover">#AD3C35</Color>
+    <Color x:Key="C.Danger.Soft">#F8E6E4</Color>
+    <Color x:Key="C.Warning">#A86F0C</Color>
+    <Color x:Key="C.Warning.Soft">#FBF0DC</Color>
+    <Color x:Key="C.Success">#4B8656</Color>
+    <Color x:Key="C.Success.Soft">#E5F0E7</Color>
+    <Color x:Key="C.Row.Hover">#F4F2EE</Color>
+    <Color x:Key="C.Row.Selected">#E6EEF0</Color>
+    <Color x:Key="C.Row.SelectedInactive">#EDF1F2</Color>
+    <Color x:Key="C.Row.Section">#FAF8F5</Color>
+    <Color x:Key="C.Row.Line">#F2EFEA</Color>
+    <Color x:Key="C.Status.NotStarted">#A7A29A</Color>
+    <Color x:Key="C.Status.InProgress">#5B8DB8</Color>
+    <Color x:Key="C.Status.Completed">#5E9C6E</Color>
+    <Color x:Key="C.Status.OnHold">#D3A04A</Color>
+    <Color x:Key="C.Shadow">#000000</Color>
+    <Color x:Key="C.Splitter">#E2DED7</Color>
+    <Color x:Key="C.Scroll.Thumb">#C9C4BC</Color>
+    <Color x:Key="C.Scroll.ThumbHover">#AFA9A0</Color>
+    <Color x:Key="C.Bg.Header">#F7F5F2</Color>
+    <Color x:Key="C.Grid.LineStrong">#DDD8D0</Color>
+    <SolidColorBrush x:Key="Bg.Window" Color="{StaticResource C.Bg.Window}" />
+    <SolidColorBrush x:Key="Bg.Chrome" Color="{StaticResource C.Bg.Chrome}" />
+    <SolidColorBrush x:Key="Bg.Sidebar" Color="{StaticResource C.Bg.Sidebar}" />
+    <SolidColorBrush x:Key="Bg.Surface" Color="{StaticResource C.Bg.Surface}" />
+    <SolidColorBrush x:Key="Bg.SurfaceAlt" Color="{StaticResource C.Bg.SurfaceAlt}" />
+    <SolidColorBrush x:Key="Bg.Subtle" Color="{StaticResource C.Bg.Subtle}" />
+    <SolidColorBrush x:Key="Bg.Hover" Color="{StaticResource C.Bg.Hover}" />
+    <SolidColorBrush x:Key="Bg.Pressed" Color="{StaticResource C.Bg.Pressed}" />
+    <SolidColorBrush x:Key="Bg.Input" Color="{StaticResource C.Bg.Input}" />
+    <SolidColorBrush x:Key="Bg.InputHover" Color="{StaticResource C.Bg.InputHover}" />
+    <SolidColorBrush x:Key="Bg.Tooltip" Color="{StaticResource C.Bg.Tooltip}" />
+    <SolidColorBrush x:Key="Bg.Overlay" Color="{StaticResource C.Bg.Overlay}" />
+    <SolidColorBrush x:Key="Bg.Popup" Color="{StaticResource C.Bg.Popup}" />
+    <SolidColorBrush x:Key="Border.Default" Color="{StaticResource C.Border.Default}" />
+    <SolidColorBrush x:Key="Border.Subtle" Color="{StaticResource C.Border.Subtle}" />
+    <SolidColorBrush x:Key="Border.Strong" Color="{StaticResource C.Border.Strong}" />
+    <SolidColorBrush x:Key="Border.Input" Color="{StaticResource C.Border.Input}" />
+    <SolidColorBrush x:Key="Text.Primary" Color="{StaticResource C.Text.Primary}" />
+    <SolidColorBrush x:Key="Text.Secondary" Color="{StaticResource C.Text.Secondary}" />
+    <SolidColorBrush x:Key="Text.Tertiary" Color="{StaticResource C.Text.Tertiary}" />
+    <SolidColorBrush x:Key="Text.Disabled" Color="{StaticResource C.Text.Disabled}" />
+    <SolidColorBrush x:Key="Text.OnAccent" Color="{StaticResource C.Text.OnAccent}" />
+    <SolidColorBrush x:Key="Text.Tooltip" Color="{StaticResource C.Text.Tooltip}" />
+    <SolidColorBrush x:Key="Accent" Color="{StaticResource C.Accent}" />
+    <SolidColorBrush x:Key="Accent.Hover" Color="{StaticResource C.Accent.Hover}" />
+    <SolidColorBrush x:Key="Accent.Pressed" Color="{StaticResource C.Accent.Pressed}" />
+    <SolidColorBrush x:Key="Accent.Soft" Color="{StaticResource C.Accent.Soft}" />
+    <SolidColorBrush x:Key="Accent.SoftHover" Color="{StaticResource C.Accent.SoftHover}" />
+    <SolidColorBrush x:Key="Accent.Text" Color="{StaticResource C.Accent.Text}" />
+    <SolidColorBrush x:Key="Danger" Color="{StaticResource C.Danger}" />
+    <SolidColorBrush x:Key="Danger.Hover" Color="{StaticResource C.Danger.Hover}" />
+    <SolidColorBrush x:Key="Danger.Soft" Color="{StaticResource C.Danger.Soft}" />
+    <SolidColorBrush x:Key="Warning" Color="{StaticResource C.Warning}" />
+    <SolidColorBrush x:Key="Warning.Soft" Color="{StaticResource C.Warning.Soft}" />
+    <SolidColorBrush x:Key="Success" Color="{StaticResource C.Success}" />
+    <SolidColorBrush x:Key="Success.Soft" Color="{StaticResource C.Success.Soft}" />
+    <SolidColorBrush x:Key="Row.Hover" Color="{StaticResource C.Row.Hover}" />
+    <SolidColorBrush x:Key="Row.Selected" Color="{StaticResource C.Row.Selected}" />
+    <SolidColorBrush x:Key="Row.SelectedInactive" Color="{StaticResource C.Row.SelectedInactive}" />
+    <SolidColorBrush x:Key="Row.Section" Color="{StaticResource C.Row.Section}" />
+    <SolidColorBrush x:Key="Row.Line" Color="{StaticResource C.Row.Line}" />
+    <SolidColorBrush x:Key="Status.NotStarted" Color="{StaticResource C.Status.NotStarted}" />
+    <SolidColorBrush x:Key="Status.InProgress" Color="{StaticResource C.Status.InProgress}" />
+    <SolidColorBrush x:Key="Status.Completed" Color="{StaticResource C.Status.Completed}" />
+    <SolidColorBrush x:Key="Status.OnHold" Color="{StaticResource C.Status.OnHold}" />
+    <SolidColorBrush x:Key="Shadow" Color="{StaticResource C.Shadow}" />
+    <SolidColorBrush x:Key="Splitter" Color="{StaticResource C.Splitter}" />
+    <SolidColorBrush x:Key="Scroll.Thumb" Color="{StaticResource C.Scroll.Thumb}" />
+    <SolidColorBrush x:Key="Scroll.ThumbHover" Color="{StaticResource C.Scroll.ThumbHover}" />
+    <SolidColorBrush x:Key="Bg.Header" Color="{StaticResource C.Bg.Header}" />
+    <SolidColorBrush x:Key="Grid.LineStrong" Color="{StaticResource C.Grid.LineStrong}" />
+</ResourceDictionary>
