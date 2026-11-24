@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Modal dialogs: custom chrome that matches the main window, keeping the system shadow. -->
+    <!-- Modal dialogs: custom chrome that matches the main window (WindowChrome is applied in DialogWindow). -->
     <Style x:Key="DialogWindowStyle" TargetType="Window">
         <Setter Property="Background" Value="{DynamicResource Bg.Surface}" />
         <Setter Property="Foreground" Value="{DynamicResource Text.Primary}" />
@@ -10,12 +10,6 @@
         <Setter Property="ResizeMode" Value="NoResize" />
         <Setter Property="WindowStartupLocation" Value="CenterOwner" />
         <Setter Property="UseLayoutRounding" Value="True" />
-        <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
-        <Setter Property="WindowChrome.WindowChrome">
-            <Setter.Value>
-                <WindowChrome CaptionHeight="50" ResizeBorderThickness="5" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
-            </Setter.Value>
-        </Setter>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Window">

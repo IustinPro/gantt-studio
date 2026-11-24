@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build, test and smoke-test on Windows
@@ -39,6 +42,23 @@ jobs:
           if (Test-Path "$out/smoke.log") { Get-Content "$out/smoke.log" }
           Get-ChildItem "$out/appdata/Logs" -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName }
           if ($p.ExitCode -ne 0) { throw "The smoke test failed (exit code $($p.ExitCode))." }
+
+      - name: Publish screenshots to the ci-screenshots branch
+        if: always() && github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path artifacts/smoke)) { exit 0 }
+          $dir = Join-Path $env:RUNNER_TEMP 'shots'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item artifacts/smoke/*.png, artifacts/smoke/smoke.log $dir -ErrorAction SilentlyContinue
+          if (Test-Path artifacts/smoke/exports/sample.png) { Copy-Item artifacts/smoke/exports/sample.png (Join-Path $dir 'export-sample.png') }
+          Set-Location $dir
+          git init -q -b ci-screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Smoke test screenshots for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-screenshots
 
       - name: Upload screenshots and logs
         if: always()

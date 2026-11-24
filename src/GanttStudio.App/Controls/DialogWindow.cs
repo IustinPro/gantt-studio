@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Shell;
 using GanttStudio.App.Infrastructure;
 using GanttStudio.ViewModels.Dialogs;
 
@@ -13,6 +14,16 @@ public class DialogWindow : Window
 
     public DialogWindow()
     {
+        // Custom chrome keeps the system shadow; set in code (not in the style) so it is
+        // independent of when WPF first resolves attached properties.
+        WindowChrome.SetWindowChrome(this, new WindowChrome
+        {
+            CaptionHeight = 50,
+            ResizeBorderThickness = new Thickness(5),
+            GlassFrameThickness = new Thickness(0, 0, 0, 1),
+            CornerRadius = new CornerRadius(0),
+            UseAeroCaptionButtons = false,
+        });
         SetResourceReference(StyleProperty, "DialogWindowStyle");
         CommandBindings.Add(new CommandBinding(SystemCommands.CloseWindowCommand, (_, _) => CancelDialog()));
         DataContextChanged += (_, e) =>
