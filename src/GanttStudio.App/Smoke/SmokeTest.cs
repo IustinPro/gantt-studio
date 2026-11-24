@@ -88,6 +88,35 @@ internal static class SmokeTest
 
     private static Visual Root(Window w) => (Visual)VisualTreeHelper.GetChild(w, 0);
 
+    /// <summary>Forces every application resource to load so a broken one is reported by key.</summary>
+    private static void CheckAllResources(string label)
+    {
+        var failures = new List<string>();
+        var count = 0;
+        void Visit(ResourceDictionary d, string source)
+        {
+            foreach (var key in d.Keys.Cast<object>().ToList())
+            {
+                count++;
+                try
+                {
+                    _ = d[key];
+                }
+                catch (Exception ex)
+                {
+                    var inner = ex;
+                    while (inner.InnerException is not null) inner = inner.InnerException;
+                    failures.Add($"{source}: {key} -> {ex.GetType().Name}: {ex.Message} / {inner.Message}");
+                }
+            }
+            foreach (var m in d.MergedDictionaries) Visit(m, m.Source?.OriginalString ?? "(merged)");
+        }
+        Visit(Application.Current.Resources, "App.xaml");
+        Write($"     {count} resources checked ({label}), {failures.Count} failed");
+        foreach (var f in failures) Write("     RESOURCE " + f);
+        if (failures.Count > 0) throw new InvalidOperationException($"{failures.Count} resource(s) failed to load ({label}).");
+    }
+
     private static async Task ShowDialog(Window owner, object vm, string name)
     {
         var window = WpfDialogService.CreateWindow(vm) ?? throw new InvalidOperationException($"No window for {vm.GetType().Name}");
@@ -110,6 +139,8 @@ internal static class SmokeTest
         window.Left = 20;
         window.Top = 20;
         await Idle(800);
+
+        await Step("resources (light)", async () => { CheckAllResources("light"); await Idle(50); });
 
         await Step("start screen", async () => { await Idle(); Shot(Root(window), "01-start"); });
 
@@ -224,6 +255,7 @@ internal static class SmokeTest
         {
             main.ApplySettings(main.Settings with { Theme = AppThemeMode.Dark });
             await Idle(800);
+            CheckAllResources("dark");
             Shot(Root(window), "13-dark");
             main.ShowInspector(InspectorTab.Format);
             await Idle(400);
