@@ -330,7 +330,12 @@ public partial class SheetEditorView : UserControl
         _vm.SetSelectionFromView(ids, primary);
     }
 
-    private void OnVmSelectionChanged(object? sender, EventArgs e) => SyncSelectionToGrid();
+    private void OnVmSelectionChanged(object? sender, EventArgs e)
+    {
+        // The selection changed from outside the table (chart, issues list…): finish any edit first.
+        if (_isEditing && !TaskGrid.IsKeyboardFocusWithin) TaskGrid.CommitEdit(DataGridEditingUnit.Row, true);
+        SyncSelectionToGrid();
+    }
 
     private void SyncSelectionToGrid()
     {

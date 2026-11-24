@@ -38,7 +38,11 @@ public sealed partial class LinkItemViewModel : ObservableObject
     public string OtherName { get; }
     public string OtherWbs { get; }
     public bool IsViolated { get; }
-    public IReadOnlyList<Choice<DependencyType>> TypeChoices => Choices.DependencyTypes;
+    /// <summary>Short codes for the compact type picker on each link row (full names are in the tooltip).</summary>
+    public IReadOnlyList<Choice<DependencyType>> TypeChoices { get; } =
+        Enum.GetValues<DependencyType>().Select(t => new Choice<DependencyType>(t, t.ToCode())).ToList();
+
+    public string TypeToolTip => $"{_type.ToDisplay()} link. FS: start after it finishes · SS: start when it starts · FF: finish when it finishes · SF: finish when it starts.";
 
     public DependencyType Type
     {
@@ -52,6 +56,7 @@ public sealed partial class LinkItemViewModel : ObservableObject
                 }))
                 _type = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(TypeToolTip));
         }
     }
 
