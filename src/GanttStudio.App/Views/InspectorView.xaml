@@ -99,8 +99,10 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- one row -->
-                    <StackPanel Visibility="{Binding HasTask, Converter={StaticResource BoolToVis}}" DataContext="{Binding Task}">
+                    <!-- one row (visibility is decided on an outer element: a DataContext set on the same
+                         element would make its Visibility binding look at the task instead) -->
+                    <ContentControl Focusable="False" Visibility="{Binding HasTask, Converter={StaticResource BoolToVis}}">
+                    <StackPanel DataContext="{Binding Task}">
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,8">
                             <Border Style="{StaticResource Badge}" Background="{DynamicResource Accent.Soft}">
                                 <TextBlock Text="{Binding KindText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Accent.Text}" />
@@ -186,6 +188,7 @@
                             </Grid>
                         </Border>
                     </StackPanel>
+                    </ContentControl>
 
                     <!-- Dependencies (single selection) -->
                     <StackPanel Visibility="{Binding HasTask, Converter={StaticResource BoolToVis}}">
@@ -259,7 +262,8 @@
                     </StackPanel>
 
                     <!-- Plan vs actual + notes (single selection) -->
-                    <StackPanel Visibility="{Binding HasTask, Converter={StaticResource BoolToVis}}" DataContext="{Binding Task}">
+                    <ContentControl Focusable="False" Visibility="{Binding HasTask, Converter={StaticResource BoolToVis}}">
+                    <StackPanel DataContext="{Binding Task}">
                         <TextBlock Text="PLAN VS ACTUAL" Style="{StaticResource Group}" />
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -293,6 +297,7 @@
                         <TextBlock Text="NOTES" Style="{StaticResource Group}" />
                         <TextBox Style="{StaticResource TextBox.Multiline}" MinHeight="96" Text="{Binding Notes, UpdateSourceTrigger=LostFocus}" c:Ui.Hint="Notes, decisions, contacts…" />
                     </StackPanel>
+                    </ContentControl>
                 </StackPanel>
             </ScrollViewer>
 
@@ -356,7 +361,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <c:ColorPickerButton SwatchSize="24" Margin="0,0,2,2" SelectedColor="{Binding Hex, Mode=OneWay}" Command="{Binding PickCommand}"
+                                <c:ColorPickerButton SwatchSize="20" Margin="0,0,1,1" SelectedColor="{Binding Hex, Mode=OneWay}" Command="{Binding PickCommand}"
                                                      Swatches="{Binding DataContext.Swatches, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

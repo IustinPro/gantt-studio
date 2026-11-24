@@ -134,8 +134,8 @@ internal static class SmokeTest
     {
         Write($"Smoke test started. OS: {Environment.OSVersion}, .NET {Environment.Version}");
         window.WindowState = WindowState.Normal;
-        window.Width = 1440;
-        window.Height = 900;
+        window.Width = Math.Min(1600, SystemParameters.WorkArea.Width - 40);
+        window.Height = Math.Min(1000, SystemParameters.WorkArea.Height - 40);
         window.Left = 20;
         window.Top = 20;
         await Idle(800);
@@ -193,6 +193,7 @@ internal static class SmokeTest
             sheet.ClearSelection();
             sheet.AddSection();
             await Idle(500);
+            window.WorkspaceEditor().CommitPendingEditIfOutside(window);
             sheet.PrimaryRow!.Name = "Commissioning";
             sheet.AddTask();
             await Idle(600);
@@ -205,8 +206,9 @@ internal static class SmokeTest
             var rows = sheet.Rows.Where(r => r.Name is "Site acceptance test" or "Handover documents" or "Line signed off").Select(r => r.Id).ToList();
             sheet.SelectMany(rows);
             sheet.LinkTasks();
-            sheet.Indent();
+            sheet.Select(rows[0]);
             sheet.Outdent();
+            sheet.Indent();
             await Idle(500);
             Shot(Root(window), "08-after-edits");
             main.UndoCommand.Execute(null);

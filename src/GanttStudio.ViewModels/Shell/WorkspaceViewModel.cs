@@ -41,6 +41,17 @@ public sealed class OverviewViewModel : ObservableObject
     public string DurationText => _s.Duration == 0 ? "—" :
         _ws.Document.Project.Calendar.UsesWorkingDays ? $"{_s.Duration} working days" : $"{_s.Duration} days";
     public string TasksText => $"{_s.TaskCount}" + (_s.MilestoneCount > 0 ? $" · {_s.MilestoneCount} milestone{(_s.MilestoneCount == 1 ? "" : "s")}" : string.Empty);
+    public string SummaryText
+    {
+        get
+        {
+            var parts = new List<string> { _s.TaskCount == 1 ? "1 task" : $"{_s.TaskCount} tasks" };
+            if (_s.MilestoneCount > 0) parts.Add(_s.MilestoneCount == 1 ? "1 milestone" : $"{_s.MilestoneCount} milestones");
+            parts.Add($"{_s.PercentComplete.ToString("0", CultureInfo.CurrentCulture)}% complete");
+            return string.Join("  ·  ", parts);
+        }
+    }
+
     public string CompletedText => $"{_s.CompletedCount} of {_s.TaskCount + _s.MilestoneCount}";
     public double PercentComplete => _s.PercentComplete;
     public string PercentText => $"{_s.PercentComplete.ToString("0", CultureInfo.CurrentCulture)}%";

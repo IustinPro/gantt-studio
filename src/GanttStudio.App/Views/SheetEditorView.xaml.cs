@@ -66,6 +66,31 @@ public partial class SheetEditorView : UserControl
         Chart.ViewChanged += (_, _) => UpdateHorizontalScrollBar();
         Chart.VerticalWheel += (_, delta) => VScroll.Value = Math.Clamp(VScroll.Value + delta, 0, VScroll.Maximum);
         Chart.SizeChanged += (_, _) => UpdateVerticalScrollBar();
+        EditorGrid.SizeChanged += (_, _) => ApplyTableWidth();
+    }
+
+    /// <summary>
+    /// Commits a cell edit in progress when the user clicks anywhere outside the task table
+    /// (toolbar, chart, properties panel…). The DataGrid would otherwise keep the half-finished
+    /// edit open. Clicks inside the table, or in its pop-ups (calendar, drop-downs), are ignored.
+    /// </summary>
+    public void CommitPendingEditIfOutside(DependencyObject? clicked)
+    {
+        if (!_isEditing || clicked is null || IsInside(clicked, TaskGrid)) return;
+        TaskGrid.CommitEdit(DataGridEditingUnit.Row, true);
+    }
+
+    private static bool IsInside(DependencyObject d, DependencyObject ancestor)
+    {
+        var current = d;
+        while (current is not null)
+        {
+            if (ReferenceEquals(current, ancestor)) return true;
+            var parent = current is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(current) : null;
+            // Pop-up content (calendar, drop-down lists) has no visual parent: continue through the logical tree.
+            current = parent ?? LogicalTreeHelper.GetParent(current) ?? (current as FrameworkElement)?.TemplatedParent;
+        }
+        return false;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -207,12 +232,22 @@ public partial class SheetEditorView : UserControl
     private void ApplyTableWidth()
     {
         if (_vm is null) return;
-        TableColumn.Width = new GridLength(IsPresenting ? Math.Min(360, _vm.TableWidth) : _vm.TableWidth);
+        var desired = IsPresenting ? Math.Min(360, _vm.TableWidth) : _vm.TableWidth;
+        // Always leave room for the timeline: on narrow windows the table gives way.
+        var available = EditorGrid.ActualWidth;
+        if (available > 0) desired = Math.Min(desired, Math.Max(160, (available - 17) * 0.62));
+        TableColumn.Width = new GridLength(Math.Round(desired));
     }
 
     private void Splitter_DragCompleted(object sender, DragCompletedEventArgs e)
     {
         if (!IsPresenting) _vm?.SetTableWidth(TableColumn.ActualWidth);
+    }
+
+    protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
+    {
+        base.OnPreviewMouseDown(e);
+        CommitPendingEditIfOutside(e.OriginalSource as DependencyObject);
     }
 
     // ------------------------------------------------------------------ scrolling
@@ -331,6 +366,7 @@ public partial class SheetEditorView : UserControl
     private void OnEditRequested(object? sender, RowRequest r)
     {
         if (_vm?.RowById(r.TaskId) is not { } row || !_vm.Rows.Contains(row)) return;
+        if (_isEditing) TaskGrid.CommitEdit(DataGridEditingUnit.Row, true);
         TaskGrid.ScrollIntoView(row);
         Dispatcher.BeginInvoke(() =>
         {

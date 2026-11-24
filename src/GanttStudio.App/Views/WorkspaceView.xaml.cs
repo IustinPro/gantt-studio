@@ -7,7 +7,12 @@ namespace GanttStudio.App.Views;
 
 public partial class WorkspaceView : UserControl
 {
-    public WorkspaceView() => InitializeComponent();
+    public WorkspaceView()
+    {
+        InitializeComponent();
+        // Clicking the sidebar or the properties panel finishes a table edit in progress.
+        PreviewMouseDown += (_, e) => Editor.CommitPendingEditIfOutside(e.OriginalSource as System.Windows.DependencyObject);
+    }
 
     /// <summary>Keyboard shortcuts for the editor (routed from the main window).</summary>
     public bool HandleShortcut(KeyEventArgs e) => IsVisible && Editor.HandleShortcut(e);

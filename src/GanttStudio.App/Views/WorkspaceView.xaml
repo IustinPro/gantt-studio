@@ -181,9 +181,8 @@
                 </Grid.ColumnDefinitions>
                 <ToggleButton Style="{StaticResource Toggle.Icon}" Width="24" Height="22" FontSize="12" Content="{StaticResource Icon.PaneOpen}"
                               IsChecked="{Binding Shell.IsSidebarVisible}" ToolTip="Sidebar (Ctrl+B)" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="12" Foreground="{DynamicResource Text.Secondary}">
-                    <Run Text="{Binding Overview.TasksText, Mode=OneWay}" /><Run Text=" tasks · " /><Run Text="{Binding Overview.PercentText, Mode=OneWay}" /><Run Text=" complete" />
-                </TextBlock>
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="12" Foreground="{DynamicResource Text.Secondary}"
+                           Text="{Binding Overview.SummaryText}" />
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
                     <ToggleButton x:Name="IssuesToggle" Style="{StaticResource Toggle.Toolbar}" Height="22" Padding="8,0" FontSize="12"
                                   Visibility="{Binding ActiveSheet.HasIssues, Converter={StaticResource BoolToVis}}">

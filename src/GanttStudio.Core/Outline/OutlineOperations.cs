@@ -115,12 +115,16 @@ public static class OutlineOperations
             if (tasks[i].Kind == TaskKind.Task && HasChildren(tasks, i))
                 tasks[i].Kind = TaskKind.Section;
 
-        var ids = tasks.Select(t => t.Id).ToHashSet();
+        var index = new Dictionary<Guid, int>(tasks.Count);
+        for (var i = 0; i < tasks.Count; i++) index[tasks[i].Id] = i;
         var seenPairs = new HashSet<(Guid, Guid)>();
         sheet.Dependencies.RemoveAll(d =>
             d.PredecessorId == d.SuccessorId ||
-            !ids.Contains(d.PredecessorId) ||
-            !ids.Contains(d.SuccessorId) ||
+            !index.TryGetValue(d.PredecessorId, out var p) ||
+            !index.TryGetValue(d.SuccessorId, out var s) ||
+            // A link between a section and one of its own subtasks can never be satisfied
+            // (e.g. after rows were indented under their predecessor); drop it.
+            IsAncestorOf(tasks, p, s) || IsAncestorOf(tasks, s, p) ||
             !seenPairs.Add((d.PredecessorId, d.SuccessorId)));
     }
 

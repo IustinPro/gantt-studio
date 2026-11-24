@@ -327,4 +327,32 @@ public class SchedulingTests
         analysis = SheetAnalyzer.Analyze(new Project { Sheets = [s] }, s, D.Mon);
         Assert.Equal(WorkStatus.Completed, analysis.Get(s.Tasks[0].Id)!.EffectiveStatus);
     }
+
+    [Fact]
+    public void Indenting_a_successor_under_its_predecessor_drops_the_impossible_link()
+    {
+        var s = Outline("A:0", "B:0");
+        s.Dependencies.Add(new Dependency { PredecessorId = Id(s, "A"), SuccessorId = Id(s, "B") });
+        GanttStudio.Core.Outline.OutlineOperations.Indent(s, [Id(s, "B")]);
+        GanttStudio.Core.Outline.OutlineOperations.Normalize(s);
+        Assert.Empty(s.Dependencies);
+    }
+
+    [Fact]
+    public void Contradictory_links_do_not_push_dates_forever()
+    {
+        // b1 -> a1 together with A -> B is circular through the hierarchy (possible after moving rows).
+        var s = new Sheet();
+        var a = T("A", 0, TaskKind.Section);
+        var a1 = T("a1", 1, TaskKind.Task, D.Of(2026, 3, 2), D.Of(2026, 3, 6));
+        var b = T("B", 0, TaskKind.Section);
+        var b1 = T("b1", 1, TaskKind.Task, D.Of(2026, 3, 9), D.Of(2026, 3, 13));
+        s.Tasks.AddRange([a, a1, b, b1]);
+        s.Dependencies.Add(new Dependency { PredecessorId = a.Id, SuccessorId = b.Id });
+        s.Dependencies.Add(new Dependency { PredecessorId = b1.Id, SuccessorId = a1.Id });
+        var moved = ScheduleEngine.EnforceDependencies(s, Cal);
+        Assert.Empty(moved);
+        Assert.Equal(D.Of(2026, 3, 2), a1.Start);
+        Assert.Equal(D.Of(2026, 3, 9), b1.Start);
+    }
 }

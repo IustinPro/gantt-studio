@@ -33,6 +33,11 @@ jobs:
       - name: Publish self-contained executable
         run: dotnet publish src/GanttStudio.App/GanttStudio.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o artifacts/publish
 
+      - name: Use a full HD display for screenshots
+        shell: pwsh
+        continue-on-error: true
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+
       - name: Smoke test (launches the real application)
         shell: pwsh
         run: |

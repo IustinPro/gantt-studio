@@ -97,8 +97,15 @@ public static class ScheduleEngine
         var moved = new HashSet<Guid>();
         if (sheet.Dependencies.Count == 0) return moved;
 
-        // Repeat until stable. Cycles are prevented on creation, but guard against bad files.
-        for (var pass = 0; pass < 200; pass++)
+        // Repeat until stable. Each pass settles at least one more level of the dependency
+        // chain, so a consistent schedule converges within (rows + a few) passes. Links that
+        // contradict each other (a cycle created through the hierarchy, or a bad file) would
+        // push dates forever: in that case restore the original dates and leave the conflict
+        // to be reported as dependency violations.
+        var original = sheet.Tasks.Select(t => (t.Start, t.Finish)).ToArray();
+        var maxPasses = Math.Min(400, sheet.Tasks.Count + 10);
+        var converged = false;
+        for (var pass = 0; pass < maxPasses; pass++)
         {
             RollUp(sheet, cal);
             var changed = false;
@@ -135,7 +142,17 @@ public static class ScheduleEngine
                 }
                 changed = true;
             }
-            if (!changed) break;
+            if (!changed)
+            {
+                converged = true;
+                break;
+            }
+        }
+        if (!converged)
+        {
+            for (var i = 0; i < sheet.Tasks.Count && i < original.Length; i++)
+                (sheet.Tasks[i].Start, sheet.Tasks[i].Finish) = original[i];
+            moved.Clear();
         }
         RollUp(sheet, cal);
         return moved;

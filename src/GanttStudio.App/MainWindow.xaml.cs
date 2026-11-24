@@ -35,6 +35,8 @@ public partial class MainWindow : Window
         DragOver += OnDragOver;
     }
 
+    internal Views.SheetEditorView WorkspaceEditor() => WorkspaceHost.Editor;
+
     // ------------------------------------------------------------------ window chrome
 
     private void UpdateMaximizedLayout()
