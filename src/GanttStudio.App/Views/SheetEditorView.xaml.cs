@@ -375,6 +375,8 @@ public partial class SheetEditorView : UserControl
         TaskGrid.ScrollIntoView(row);
         Dispatcher.BeginInvoke(() =>
         {
+            // The selection may have moved on before this ran (fast typing, scripted edits): don't edit a stale row.
+            if (_vm is null || _vm.PrimaryRow?.Id != r.TaskId || !_vm.Rows.Contains(row)) return;
             var column = TaskGrid.Columns.OfType<TemplateEditColumn>().FirstOrDefault(c => c.Key == r.Column) ??
                          TaskGrid.Columns.OfType<TemplateEditColumn>().FirstOrDefault(c => c.Key == ColumnKeys.Name);
             if (column is null || column.IsReadOnly) return;
