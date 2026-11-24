@@ -34,4 +34,11 @@
   <ItemGroup>
     <Resource Include="Assets\AppIcon.png" />
   </ItemGroup>
+
+  <!-- Keep release output to the single executable (symbols are embedded in the app itself). -->
+  <Target Name="RemoveSymbolsFromSingleFilePublish" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
 </Project>
