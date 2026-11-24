@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Condition="$([MSBuild]::IsOSPlatform('Linux'))" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GanttStudio.Core\GanttStudio.Core.csproj" />
+    <ProjectReference Include="..\..\src\GanttStudio.Data\GanttStudio.Data.csproj" />
+    <ProjectReference Include="..\..\src\GanttStudio.Rendering\GanttStudio.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\GanttStudio.Export\GanttStudio.Export.csproj" />
+    <ProjectReference Include="..\..\src\GanttStudio.ViewModels\GanttStudio.ViewModels.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

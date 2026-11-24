@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    View-models are deliberately free of WPF types so that they can be unit
+    tested on any platform. Platform services (dialogs, clipboard, timers,
+    dispatching) are reached through the interfaces in Services/.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>GanttStudio.ViewModels</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GanttStudio.Core\GanttStudio.Core.csproj" />
+    <ProjectReference Include="..\GanttStudio.Data\GanttStudio.Data.csproj" />
+    <ProjectReference Include="..\GanttStudio.Rendering\GanttStudio.Rendering.csproj" />
+    <ProjectReference Include="..\GanttStudio.Export\GanttStudio.Export.csproj" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="GanttStudio.Tests" />
+  </ItemGroup>
+</Project>

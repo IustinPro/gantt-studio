@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GanttStudio.Core/GanttStudio.Core.csproj" />
+    <Project Path="src/GanttStudio.Data/GanttStudio.Data.csproj" />
+    <Project Path="src/GanttStudio.Export/GanttStudio.Export.csproj" />
+    <Project Path="src/GanttStudio.Rendering/GanttStudio.Rendering.csproj" />
+    <Project Path="src/GanttStudio.ViewModels/GanttStudio.ViewModels.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GanttStudio.Tests/GanttStudio.Tests.csproj" />
+  </Folder>
+</Solution>
