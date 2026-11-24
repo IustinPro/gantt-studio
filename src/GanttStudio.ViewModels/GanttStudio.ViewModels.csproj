@@ -7,6 +7,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>GanttStudio.ViewModels</RootNamespace>
+    <!-- Filter resets write backing fields directly on purpose (one refresh instead of seven). -->
+    <NoWarn>$(NoWarn);MVVMTK0034</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\GanttStudio.Core\GanttStudio.Core.csproj" />
