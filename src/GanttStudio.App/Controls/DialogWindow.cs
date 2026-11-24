@@ -25,6 +25,7 @@ public class DialogWindow : Window
             UseAeroCaptionButtons = false,
         });
         SetResourceReference(StyleProperty, "DialogWindowStyle");
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; // a CLR property: can't be set from a style
         CommandBindings.Add(new CommandBinding(SystemCommands.CloseWindowCommand, (_, _) => CancelDialog()));
         DataContextChanged += (_, e) =>
         {

@@ -70,6 +70,13 @@ dark = set(re.findall(r'x:Key="([^"]+)"', (root / "Themes/Colors.Dark.xaml").rea
 for k in sorted(light ^ dark):
     errors.append(f"colour key '{k}' exists in only one theme")
 
+# Style setters can only target dependency properties; these Window properties are plain CLR properties.
+for f in xaml_files:
+    text = f.read_text(encoding="utf-8")
+    for prop in ("WindowStartupLocation", "Owner", "DialogResult"):
+        for m in re.finditer(rf'<Setter Property="{prop}"', text):
+            errors.append(f"{f.relative_to(root)}:{text[:m.start()].count(chr(10)) + 1}: '{prop}' is not a dependency property and can't be set by a style")
+
 # The same key in two dictionaries makes lookups ambiguous (e.g. a Style shadowing a Brush).
 for k, files in defined.items():
     names = {p.name for p in files}
