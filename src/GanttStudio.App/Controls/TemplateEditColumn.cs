@@ -32,6 +32,11 @@ public sealed class TemplateEditColumn : DataGridTemplateColumn
             if (date is not null)
             {
                 date.FocusEditor();
+                if (editingEventArgs is System.Windows.Input.TextCompositionEventArgs typed)
+                {
+                    date.Editor.Text = typed.Text;
+                    date.Editor.CaretIndex = date.Editor.Text.Length;
+                }
                 return;
             }
             var combo = Find<ComboBox>(editingElement);

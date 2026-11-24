@@ -70,6 +70,14 @@ dark = set(re.findall(r'x:Key="([^"]+)"', (root / "Themes/Colors.Dark.xaml").rea
 for k in sorted(light ^ dark):
     errors.append(f"colour key '{k}' exists in only one theme")
 
+# The same key in two dictionaries makes lookups ambiguous (e.g. a Style shadowing a Brush).
+for k, files in defined.items():
+    names = {p.name for p in files}
+    if len(files) > 1 and names != {"Colors.Light.xaml", "Colors.Dark.xaml"} and all(p.parent.name == "Themes" for p in files):
+        errors.append(f"key '{k}' is defined more than once: {sorted(names)}")
+    if len(files) > 1 and {"Colors.Light.xaml"} <= names and len(names - {"Colors.Light.xaml", "Colors.Dark.xaml"}) > 0:
+        errors.append(f"key '{k}' collides with a colour token: {sorted(names)}")
+
 if errors:
     print("\n".join(errors))
     print(f"\n{len(errors)} problem(s)")

@@ -61,13 +61,13 @@
                     <StackPanel Margin="0,60,0,0" HorizontalAlignment="Center" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
                         <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Info}" FontSize="22" Foreground="{DynamicResource Text.Tertiary}" />
                         <TextBlock Text="Nothing selected" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4" />
-                        <TextBlock Text="Select a task or click a bar to see and edit its details." Style="{StaticResource Text.Secondary}" TextAlignment="Center" MaxWidth="220" />
+                        <TextBlock Text="Select a task or click a bar to see and edit its details." Style="{StaticResource Text.Subtle}" TextAlignment="Center" MaxWidth="220" />
                     </StackPanel>
 
                     <!-- multiple rows -->
                     <StackPanel Visibility="{Binding IsMultiple, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="{Binding MultipleTitle}" Style="{StaticResource Text.Heading}" Margin="0,10,0,4" />
-                        <TextBlock Text="Changes below apply to every selected row." Style="{StaticResource Text.Secondary}" />
+                        <TextBlock Text="Changes below apply to every selected row." Style="{StaticResource Text.Subtle}" />
                         <TextBlock Text="STATUS" Style="{StaticResource Group}" />
                         <ComboBox ItemsSource="{Binding StatusChoices}" DisplayMemberPath="Label" SelectedItem="{Binding BulkStatusChoice}" />
                         <TextBlock Text="PRIORITY" Style="{StaticResource Group}" />
@@ -190,7 +190,7 @@
                     <!-- Dependencies (single selection) -->
                     <StackPanel Visibility="{Binding HasTask, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="DEPENDENCIES" Style="{StaticResource Group}" />
-                        <TextBlock Text="No links yet. Drag from the end of a bar to another bar, or add one below." Style="{StaticResource Text.Secondary}"
+                        <TextBlock Text="No links yet. Drag from the end of a bar to another bar, or add one below." Style="{StaticResource Text.Subtle}"
                                    Visibility="{Binding HasLinks, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" Margin="0,0,0,8" />
                         <TextBlock Text="Predecessors" Style="{StaticResource FieldLabel}" Visibility="{Binding Predecessors.Count, Converter={StaticResource CountToVis}}" />
                         <ItemsControl ItemsSource="{Binding Predecessors}" Margin="0,0,0,8">

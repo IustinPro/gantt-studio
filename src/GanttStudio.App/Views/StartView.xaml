@@ -15,7 +15,7 @@
                 <Image Source="/Assets/AppIcon.png" Width="46" Height="46" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
                 <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="{Binding AppName}" Style="{StaticResource Text.Display}" />
-                    <TextBlock Text="Plan projects as clear, well-structured Gantt charts." Style="{StaticResource Text.Secondary}" FontSize="13.5" Margin="0,2,0,0" />
+                    <TextBlock Text="Plan projects as clear, well-structured Gantt charts." Style="{StaticResource Text.Subtle}" FontSize="13.5" Margin="0,2,0,0" />
                 </StackPanel>
             </StackPanel>
 
@@ -120,7 +120,7 @@
                                         Visibility="{Binding HasRecent, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
                                 <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Recent}" FontSize="26" Foreground="{DynamicResource Text.Tertiary}" />
                                 <TextBlock Text="No recent projects yet" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4" />
-                                <TextBlock Text="Projects you create or open will appear here." Style="{StaticResource Text.Secondary}" HorizontalAlignment="Center" />
+                                <TextBlock Text="Projects you create or open will appear here." Style="{StaticResource Text.Subtle}" HorizontalAlignment="Center" />
                             </StackPanel>
                             <ItemsControl ItemsSource="{Binding Recent}" Visibility="{Binding HasRecent, Converter={StaticResource BoolToVis}}">
                                 <ItemsControl.ItemTemplate>

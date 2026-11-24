@@ -145,12 +145,12 @@
                                 <DropShadowEffect BlurRadius="16" ShadowDepth="2" Direction="270" Opacity="0.18" Color="Black" />
                             </Image.Effect>
                         </Image>
-                        <TextBlock Text="The preview couldn't be generated with these options." Style="{StaticResource Text.Secondary}" HorizontalAlignment="Center"
+                        <TextBlock Text="The preview couldn't be generated with these options." Style="{StaticResource Text.Subtle}" HorizontalAlignment="Center"
                                    VerticalAlignment="Center" Visibility="{Binding PreviewFailed, Converter={StaticResource BoolToVis}}" />
                     </Grid>
                 </Border>
                 <Grid Grid.Row="1" Margin="24,0,24,14">
-                    <TextBlock Text="{Binding PreviewInfo}" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,180,0" />
+                    <TextBlock Text="{Binding PreviewInfo}" Style="{StaticResource Text.Subtle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,180,0" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding HasMultiplePages, Converter={StaticResource BoolToVis}}">
                         <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.ChevronLeft}" Command="{Binding PreviousPageCommand}" ToolTip="Previous page" />
                         <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="8,0" MinWidth="80" TextAlignment="Center" />

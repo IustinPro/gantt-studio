@@ -6,7 +6,7 @@
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
             <Grid>
-                <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Subtle}" VerticalAlignment="Center" />
                 <Button Content="Close" MinWidth="90" HorizontalAlignment="Right" IsCancel="True" Command="{Binding CancelCommand}" />
             </Grid>
         </Border>

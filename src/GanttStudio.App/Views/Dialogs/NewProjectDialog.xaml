@@ -36,7 +36,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2">
                     <TextBlock Text="Start date" Style="{StaticResource Text.Label}" />
-                    <c:DateBox x:Name="StartBox" />
+                    <c:DateBox x:Name="StartBox" Text="{Binding StartDate, Converter={StaticResource DateText}}" DateFormat="d MMM yyyy" />
                 </StackPanel>
             </Grid>
             <TextBlock Style="{StaticResource Text.Caption}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis">

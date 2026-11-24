@@ -82,7 +82,7 @@
                           Content="Move linked tasks automatically when their predecessors change" />
 
                 <TextBlock Text="NON-WORKING DAYS" Style="{StaticResource Group}" />
-                <TextBlock Text="Holidays and shutdowns are skipped when durations are counted in working days." Style="{StaticResource Text.Secondary}" Margin="0,0,0,10" />
+                <TextBlock Text="Holidays and shutdowns are skipped when durations are counted in working days." Style="{StaticResource Text.Subtle}" Margin="0,0,0,10" />
                 <ItemsControl ItemsSource="{Binding Holidays}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -108,7 +108,7 @@
                 </Button>
 
                 <TextBlock Text="CATEGORIES" Style="{StaticResource Group}" />
-                <TextBlock Text="Categories group related tasks. Choose “By category” bar colours in the Format panel to colour bars by category." Style="{StaticResource Text.Secondary}" Margin="0,0,0,10" />
+                <TextBlock Text="Categories group related tasks. Choose “By category” bar colours in the Format panel to colour bars by category." Style="{StaticResource Text.Subtle}" Margin="0,0,0,10" />
                 <ItemsControl ItemsSource="{Binding Categories}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>

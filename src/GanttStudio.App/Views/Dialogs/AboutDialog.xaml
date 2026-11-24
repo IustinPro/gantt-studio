@@ -12,7 +12,7 @@
                 <Image Source="/Assets/AppIcon.png" Width="56" Height="56" RenderOptions.BitmapScalingMode="HighQuality" />
                 <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="{Binding AppName}" Style="{StaticResource Text.Title}" FontSize="20" />
-                    <TextBlock Text="{Binding Version}" Style="{StaticResource Text.Secondary}" />
+                    <TextBlock Text="{Binding Version}" Style="{StaticResource Text.Subtle}" />
                 </StackPanel>
             </StackPanel>
             <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Body}" Margin="0,18,0,0" LineHeight="20" />
