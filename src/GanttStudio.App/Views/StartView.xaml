@@ -15,7 +15,7 @@
                 <Image Source="/Assets/AppIcon.png" Width="46" Height="46" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
                 <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="{Binding AppName}" Style="{StaticResource Text.Display}" />
-                    <TextBlock Text="Plan projects as clear, well-structured Gantt charts." Style="{StaticResource Text.Subtle}" FontSize="13.5" Margin="0,2,0,0" />
+                    <TextBlock Text="Create and customise Gantt charts." Style="{StaticResource Text.Subtle}" FontSize="13.5" Margin="0,2,0,0" />
                 </StackPanel>
             </StackPanel>
 

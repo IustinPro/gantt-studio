@@ -42,17 +42,61 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public string AppName => AppInfo.Name;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasWorkspace), nameof(WindowTitle), nameof(ShowStart))]
+    [NotifyPropertyChangedFor(nameof(HasWorkspace), nameof(WindowTitle), nameof(ShowStart), nameof(ShowEditTools))]
     private WorkspaceViewModel? _workspace;
 
     public bool HasWorkspace => Workspace is not null;
     public bool ShowStart => Workspace is null;
 
     [ObservableProperty] private bool _isSidebarVisible = true;
-    [ObservableProperty] private bool _isInspectorVisible = true;
-    [ObservableProperty] private InspectorTab _inspectorTab = InspectorTab.Task;
-    [ObservableProperty] private bool _isPresentationMode;
-    [ObservableProperty] private bool _isFullScreen;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFormatPanelOpen))]
+    private bool _isInspectorVisible = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFormatPanelOpen))]
+    private InspectorTab _inspectorTab = InspectorTab.Task;
+
+    /// <summary>The properties panel is open on its Format (chart appearance) tab.</summary>
+    public bool IsFormatPanelOpen
+    {
+        get => IsInspectorVisible && InspectorTab == InspectorTab.Format;
+        set
+        {
+            if (value) ShowInspector(InspectorTab.Format);
+            else InspectorTab = InspectorTab.Task;
+        }
+    }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowEditTools))]
+    private bool _isPresentationMode;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowEditTools))]
+    private bool _isFullScreen;
+
+    /// <summary>Editing commands (insert, structure, search) are shown in the toolbar.</summary>
+    public bool ShowEditTools => Workspace is not null && !IsPresentationMode && !IsFullScreen;
+
+    /// <summary>Width of the project and sheets panel (remembered between sessions).</summary>
+    public double SidebarWidth => Settings.SidebarWidth;
+
+    /// <summary>Width of the properties panel (remembered between sessions).</summary>
+    public double InspectorWidth => Settings.InspectorWidth;
+
+    /// <summary>Remembers the side panel widths after the user resizes them.</summary>
+    public void SetPanelWidths(double? sidebar, double? inspector)
+    {
+        var s = Settings with
+        {
+            SidebarWidth = sidebar is { } a && double.IsFinite(a) ? Math.Round(a) : Settings.SidebarWidth,
+            InspectorWidth = inspector is { } b && double.IsFinite(b) ? Math.Round(b) : Settings.InspectorWidth,
+        };
+        if (s != Settings) ApplySettings(s, quiet: true);
+        OnPropertyChanged(nameof(SidebarWidth));
+        OnPropertyChanged(nameof(InspectorWidth));
+    }
 
     public bool IsDarkTheme { get; private set; }
 
@@ -244,10 +288,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Start.Refresh();
     }
 
-    private void OpenWorkspace(ProjectDocument document)
+    private void OpenWorkspace(ProjectDocument document, bool isExample = false)
     {
         if (Workspace is not null) CloseWorkspace(force: true);
-        Workspace = new WorkspaceViewModel(this, document);
+        Workspace = new WorkspaceViewModel(this, document, isExample);
         if (document.FilePath is { } path)
         {
             try
@@ -347,7 +391,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (!EnsureCanCloseWorkspace()) return;
         var project = ProjectTemplates.CreateSample(Services.Clock.Today);
         foreach (var s in project.Sheets) s.Chart.DateFormat = Settings.DefaultDateFormat;
-        OpenWorkspace(new ProjectDocument(project, null, Services.Clock));
+        OpenWorkspace(new ProjectDocument(project, null, Services.Clock), isExample: true);
     }
 
     [RelayCommand(CanExecute = nameof(HasWorkspace))]

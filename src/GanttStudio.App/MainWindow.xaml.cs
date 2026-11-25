@@ -13,6 +13,7 @@ namespace GanttStudio.App;
 
 public partial class MainWindow : Window
 {
+    private const double TitleBarHeight = 34;
     private readonly MainViewModel _vm;
     private Rect _restoreBounds;
     private WindowState _restoreState;
@@ -31,6 +32,8 @@ public partial class MainWindow : Window
         };
         vm.PropertyChanged += OnViewModelPropertyChanged;
         PreviewKeyDown += OnPreviewKeyDown;
+        // Clicking anywhere outside the task table (toolbar, panels) finishes a cell edit first.
+        PreviewMouseDown += (_, e) => WorkspaceHost.Editor.CommitPendingEditIfOutside(e.OriginalSource as DependencyObject);
         Drop += OnDrop;
         DragOver += OnDragOver;
     }
@@ -82,8 +85,8 @@ public partial class MainWindow : Window
         {
             Topmost = false;
             TitleBar.Visibility = Visibility.Visible;
-            TitleRow.Height = new GridLength(46);
-            WindowChrome.SetWindowChrome(this, CreateChrome(46, 6));
+            TitleRow.Height = new GridLength(TitleBarHeight);
+            WindowChrome.SetWindowChrome(this, CreateChrome(TitleBarHeight, 6));
             if (!_restoreBounds.IsEmpty)
             {
                 Left = _restoreBounds.Left;
@@ -105,52 +108,6 @@ public partial class MainWindow : Window
         UseAeroCaptionButtons = false,
     };
 
-    // ------------------------------------------------------------------ menus
-
-    private void OpenMenu_Click(object sender, RoutedEventArgs e)
-    {
-        var menu = new ContextMenu { PlacementTarget = OpenButton, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, VerticalOffset = 4 };
-        menu.Items.Add(new MenuItem { Header = "Open project…", InputGestureText = "Ctrl+O", Command = _vm.OpenProjectCommand, Icon = MenuIcon("Icon.Folder") });
-        _vm.Start.Refresh();
-        if (_vm.Start.Recent.Count > 0)
-        {
-            menu.Items.Add(new Separator());
-            menu.Items.Add(new MenuItem { Header = "Recent projects", IsEnabled = false });
-            foreach (var r in _vm.Start.Recent.Take(10))
-                menu.Items.Add(new MenuItem { Header = r.Name, ToolTip = r.Path, Command = _vm.OpenRecentCommand, CommandParameter = r.Path, IsEnabled = r.Exists, Icon = MenuIcon("Icon.Document") });
-        }
-        menu.Items.Add(new Separator());
-        menu.Items.Add(new MenuItem { Header = "Open sample project", Command = _vm.OpenSampleCommand, Icon = MenuIcon("Icon.View") });
-        if (_vm.HasWorkspace)
-        {
-            menu.Items.Add(new Separator());
-            menu.Items.Add(new MenuItem { Header = "Save as…", InputGestureText = "Ctrl+Shift+S", Command = _vm.SaveAsCommand, Icon = MenuIcon("Icon.SaveAs") });
-            menu.Items.Add(new MenuItem { Header = "Save a copy…", Command = _vm.SaveCopyCommand, Icon = MenuIcon("Icon.Copy") });
-            menu.Items.Add(new MenuItem { Header = "Rename project…", Command = _vm.RenameProjectCommand, Icon = MenuIcon("Icon.Rename") });
-            menu.Items.Add(new MenuItem { Header = "Project settings…", Command = _vm.ProjectSettingsCommand, Icon = MenuIcon("Icon.Settings") });
-            menu.Items.Add(new MenuItem { Header = "Close project", Command = _vm.CloseProjectCommand });
-        }
-        menu.IsOpen = true;
-    }
-
-    private void HelpMenu_Click(object sender, RoutedEventArgs e)
-    {
-        var menu = new ContextMenu { PlacementTarget = HelpButton, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, VerticalOffset = 4 };
-        menu.Items.Add(new MenuItem { Header = "Keyboard shortcuts", InputGestureText = "F1", Command = _vm.ShowShortcutsCommand, Icon = MenuIcon("Icon.Keyboard") });
-        menu.Items.Add(new MenuItem { Header = "Open sample project", Command = _vm.OpenSampleCommand, Icon = MenuIcon("Icon.View") });
-        menu.Items.Add(new Separator());
-        menu.Items.Add(new MenuItem { Header = $"About {AppInfo.Name}", Command = _vm.ShowAboutCommand, Icon = MenuIcon("Icon.Info") });
-        menu.IsOpen = true;
-    }
-
-    internal static TextBlock MenuIcon(string key)
-    {
-        var t = new TextBlock { FontSize = 13 };
-        t.SetResourceReference(StyleProperty, "Icon");
-        t.SetResourceReference(TextBlock.TextProperty, key);
-        return t;
-    }
-
     // ------------------------------------------------------------------ keyboard
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
@@ -159,6 +116,11 @@ public partial class MainWindow : Window
         {
             _vm.ExitPresentationCommand.Execute(null);
             e.Handled = true;
+            return;
+        }
+        if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control && _vm.HasWorkspace)
+        {
+            if (Toolbar.FocusSearch()) e.Handled = true;
             return;
         }
         if (WorkspaceHost.HandleShortcut(e)) e.Handled = true;

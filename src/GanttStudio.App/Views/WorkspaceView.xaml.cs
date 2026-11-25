@@ -10,8 +10,24 @@ public partial class WorkspaceView : UserControl
     public WorkspaceView()
     {
         InitializeComponent();
-        // Clicking the sidebar or the properties panel finishes a table edit in progress.
-        PreviewMouseDown += (_, e) => Editor.CommitPendingEditIfOutside(e.OriginalSource as System.Windows.DependencyObject);
+    }
+
+    private void PanelResized(object? sender, EventArgs e)
+    {
+        if (DataContext is WorkspaceViewModel ws)
+            ws.Shell.SetPanelWidths(Sidebar.ActualWidth > 0 ? Sidebar.Width : null, Inspector.ActualWidth > 0 ? Inspector.Width : null);
+    }
+
+    private void SheetMore_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        // Opens the same menu as a right-click on the sheet.
+        if (sender is not Button { Parent: Grid item } button || item.ContextMenu is null) return;
+        if (item.DataContext is SheetTabViewModel tab && DataContext is WorkspaceViewModel ws) ws.ActiveTab = tab;
+        button.Tag = item.Tag; // the menu items bind through PlacementTarget.Tag
+        item.ContextMenu.DataContext = item.DataContext;
+        item.ContextMenu.PlacementTarget = button;
+        item.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        item.ContextMenu.IsOpen = true;
     }
 
     /// <summary>Keyboard shortcuts for the editor (routed from the main window).</summary>

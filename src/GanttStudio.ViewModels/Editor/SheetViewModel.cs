@@ -74,6 +74,33 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
     public ChartModel Chart { get; private set; }
 
     public bool IsEmpty => Sheet.Tasks.Count == 0;
+
+    /// <summary>Row counts for the status bar, e.g. "14 tasks · 2 milestones".</summary>
+    public string CountsText
+    {
+        get
+        {
+            var st = Analysis.Statistics;
+            if (st.TaskCount + st.MilestoneCount + st.SectionCount == 0) return "No tasks yet";
+            var parts = new List<string> { st.TaskCount == 1 ? "1 task" : $"{st.TaskCount} tasks" };
+            if (st.MilestoneCount > 0) parts.Add(st.MilestoneCount == 1 ? "1 milestone" : $"{st.MilestoneCount} milestones");
+            if (st.SectionCount > 0) parts.Add(st.SectionCount == 1 ? "1 section" : $"{st.SectionCount} sections");
+            return string.Join(" · ", parts);
+        }
+    }
+
+    /// <summary>What is selected, for the status bar: the row's number, name and dates, or a count.</summary>
+    public string SelectionSummary
+    {
+        get
+        {
+            if (_selection.Count == 0) return string.Empty;
+            if (_selection.Count > 1) return $"{_selection.Count} rows selected";
+            if (PrimaryRow is not { } r) return string.Empty;
+            var label = $"{r.Wbs}  {r.Name}";
+            return r.IsMilestone ? $"{label} · {r.StartText}" : $"{label} · {r.StartText} – {r.FinishText} · {r.DurationText}";
+        }
+    }
     public bool HasRows => Rows.Count > 0;
     public int IssueCount => Issues.Count;
     public bool HasIssues => Issues.Count > 0;
@@ -164,6 +191,8 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(Name));
             OnPropertyChanged(nameof(IsEmpty));
             OnPropertyChanged(nameof(HasRows));
+            OnPropertyChanged(nameof(CountsText));
+            OnPropertyChanged(nameof(SelectionSummary));
             OnPropertyChanged(nameof(IssueCount));
             OnPropertyChanged(nameof(HasIssues));
             OnPropertyChanged(nameof(PixelsPerDay));
@@ -306,6 +335,7 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(SelectionCount));
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(PrimaryRow));
+        OnPropertyChanged(nameof(SelectionSummary));
         Inspector.Refresh();
         NotifyCommands();
         if (raiseForView) SelectionChanged?.Invoke(this, EventArgs.Empty);

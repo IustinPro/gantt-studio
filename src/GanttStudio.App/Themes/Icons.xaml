@@ -62,6 +62,14 @@
     <sys:String x:Key="Icon.View">&#xE890;</sys:String>
     <sys:String x:Key="Icon.Keyboard">&#xE765;</sys:String>
     <sys:String x:Key="Icon.Person">&#xE77B;</sys:String>
+    <sys:String x:Key="Icon.Learn">&#xE7BE;</sys:String>
+    <sys:String x:Key="Icon.OpenExternal">&#xE8A7;</sys:String>
+    <sys:String x:Key="Icon.Code">&#xE943;</sys:String>
+    <sys:String x:Key="Icon.Lightbulb">&#xE82F;</sys:String>
+    <sys:String x:Key="Icon.Play">&#xE768;</sys:String>
+    <sys:String x:Key="Icon.Restart">&#xE72C;</sys:String>
+    <sys:String x:Key="Icon.Back">&#xE72B;</sys:String>
+    <sys:String x:Key="Icon.Forward">&#xE72A;</sys:String>
 
     <!-- Gantt-specific shapes (16 x 16 design grid). -->
     <Geometry x:Key="Geo.Milestone">M8,1.5 L14.5,8 L8,14.5 L1.5,8 Z</Geometry>

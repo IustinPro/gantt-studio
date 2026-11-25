@@ -20,68 +20,22 @@ public sealed partial class SheetTabViewModel(WorkspaceViewModel workspace, Guid
     internal void Raise() => OnPropertyChanged(string.Empty);
 }
 
-/// <summary>Headline figures shown in the sidebar.</summary>
-public sealed class OverviewViewModel : ObservableObject
-{
-    private readonly WorkspaceViewModel _ws;
-    private ProjectStatistics _s = ProjectStatistics.Empty;
-
-    internal OverviewViewModel(WorkspaceViewModel ws) => _ws = ws;
-
-    internal void Refresh()
-    {
-        _s = _ws.Document.GetProjectStatistics();
-        OnPropertyChanged(string.Empty);
-    }
-
-    private string Fmt(DateOnly? d) => d is null ? "—" : DateFormats.Format(d.Value, _ws.ActiveSheet?.Sheet.Chart.DateFormat ?? "dd/MM/yyyy");
-
-    public string StartText => Fmt(_s.Start);
-    public string FinishText => Fmt(_s.Finish);
-    public string DurationText => _s.Duration == 0 ? "—" :
-        _ws.Document.Project.Calendar.UsesWorkingDays ? $"{_s.Duration} working days" : $"{_s.Duration} days";
-    public string TasksText => $"{_s.TaskCount}" + (_s.MilestoneCount > 0 ? $" · {_s.MilestoneCount} milestone{(_s.MilestoneCount == 1 ? "" : "s")}" : string.Empty);
-    public string SummaryText
-    {
-        get
-        {
-            var parts = new List<string> { _s.TaskCount == 1 ? "1 task" : $"{_s.TaskCount} tasks" };
-            if (_s.MilestoneCount > 0) parts.Add(_s.MilestoneCount == 1 ? "1 milestone" : $"{_s.MilestoneCount} milestones");
-            parts.Add($"{_s.PercentComplete.ToString("0", CultureInfo.CurrentCulture)}% complete");
-            return string.Join("  ·  ", parts);
-        }
-    }
-
-    public string CompletedText => $"{_s.CompletedCount} of {_s.TaskCount + _s.MilestoneCount}";
-    public double PercentComplete => _s.PercentComplete;
-    public string PercentText => $"{_s.PercentComplete.ToString("0", CultureInfo.CurrentCulture)}%";
-    public string PlannedText => $"{_s.PlannedPercentComplete:0}%";
-    public bool IsBehind => _s.PercentComplete + 0.5 < _s.PlannedPercentComplete;
-    public string ScheduleHealth => _s.TaskCount + _s.MilestoneCount == 0 ? string.Empty
-        : IsBehind ? $"Behind plan by {_s.PlannedPercentComplete - _s.PercentComplete:0} points"
-        : _s.PercentComplete > _s.PlannedPercentComplete + 0.5 ? "Ahead of plan" : "On plan";
-    public int OverdueCount => _s.OverdueCount;
-    public bool HasOverdue => _s.OverdueCount > 0;
-    public int IssueCount => _s.IssueCount;
-    public bool HasIssues => _s.IssueCount > 0;
-    public bool HasTasks => _s.TaskCount + _s.MilestoneCount > 0;
-}
-
 /// <summary>An open project: its sheets, the active editor and project-level commands.</summary>
 public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
 {
     private readonly Dictionary<Guid, SheetViewModel> _sheetVms = new();
 
-    internal WorkspaceViewModel(MainViewModel main, ProjectDocument document)
+    private readonly bool _isExample;
+
+    internal WorkspaceViewModel(MainViewModel main, ProjectDocument document, bool isExample = false)
     {
+        _isExample = isExample;
         Main = main;
         Document = document;
-        Overview = new OverviewViewModel(this);
         Document.ActiveSheetProvider = () => ActiveSheet?.SheetId;
         Document.Changed += OnDocumentChanged;
         SyncSheets();
         Activate(Document.Project.Sheets[0].Id);
-        Overview.Refresh();
     }
 
     internal MainViewModel Main { get; }
@@ -95,7 +49,6 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
     public Guid SessionId { get; } = Guid.NewGuid();
 
     public ObservableCollection<SheetTabViewModel> Sheets { get; } = [];
-    public OverviewViewModel Overview { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ActiveTab))]
@@ -115,7 +68,13 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
     public string? FilePath => Document.FilePath;
     public string FileName => Document.FilePath is { } p ? Path.GetFileName(p) : "Not saved yet";
     public bool IsDirty => Document.IsDirty;
+
+    /// <summary>The built-in example project, opened unsaved; it becomes an ordinary project once saved.</summary>
+    public bool IsExample => _isExample && Document.FilePath is null;
     public bool CanDeleteSheet => Sheets.Count > 1;
+
+    /// <summary>Shown after the project name in the title bar while there are unsaved changes.</summary>
+    public string DirtyMarker => Document.IsDirty ? "  •" : string.Empty;
 
     public string SavedStatus => Document.IsDirty ? "Unsaved changes"
         : Document.LastSavedUtc is { } t ? $"Saved {t.ToLocalTime():HH:mm}" : "Saved";
@@ -137,12 +96,13 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
             if (ActiveSheet is { } a && Document.Project.FindSheet(a.SheetId) is null) Activate(Document.Project.Sheets[0].Id);
             else ActiveSheet?.RequestRefresh();
         }
-        Overview.Refresh();
         OnPropertyChanged(nameof(ProjectName));
         OnPropertyChanged(nameof(FilePath));
         OnPropertyChanged(nameof(FileName));
         OnPropertyChanged(nameof(IsDirty));
         OnPropertyChanged(nameof(SavedStatus));
+        OnPropertyChanged(nameof(DirtyMarker));
+        OnPropertyChanged(nameof(IsExample));
         Main.OnDocumentStateChanged();
     }
 

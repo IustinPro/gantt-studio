@@ -208,147 +208,20 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="46" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- ============================================================ sheet toolbar -->
-        <Border Background="{DynamicResource Bg.Surface}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="0,0,0,1">
-            <Grid Margin="8,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel x:Name="EditTools" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Style="{StaticResource Btn.Toolbar}" Command="{Binding AddTaskCommand}" ToolTip="Add a task (Ctrl+Enter). With a section selected, the task is added inside it.">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Add}" FontSize="12" />
-                            <TextBlock Text="Task" Margin="6,0,0,0" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource Btn.Toolbar}" Command="{Binding AddSectionCommand}" ToolTip="Add a section (Ctrl+Shift+Enter)">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Add}" FontSize="12" />
-                            <TextBlock Text="Section" Margin="6,0,0,0" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource Btn.Icon}" Command="{Binding AddSubsectionCommand}" ToolTip="Add a subsection inside the selected section">
-                        <Path Data="{StaticResource Geo.Subsection}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="0.6" Width="14" Height="14" Stretch="Uniform" />
-                    </Button>
-                    <Button Style="{StaticResource Btn.Icon}" Command="{Binding AddMilestoneCommand}" ToolTip="Add a milestone (Ctrl+M)">
-                        <Path Data="{StaticResource Geo.Milestone}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="12" Height="12" Stretch="Uniform" />
-                    </Button>
-                    <Border Style="{StaticResource ToolbarSeparator}" />
-                    <Button Style="{StaticResource Btn.Icon}" Command="{Binding OutdentCommand}" ToolTip="Outdent (Alt+Shift+Left)">
-                        <Path Data="{StaticResource Geo.Outdent}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4"
-                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" />
-                    </Button>
-                    <Button Style="{StaticResource Btn.Icon}" Command="{Binding IndentCommand}" ToolTip="Indent — make a subtask of the row above (Alt+Shift+Right)">
-                        <Path Data="{StaticResource Geo.Indent}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4"
-                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" />
-                    </Button>
-                    <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.ArrowUp}" Command="{Binding MoveUpCommand}" ToolTip="Move up (Alt+Shift+Up)" />
-                    <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.ArrowDown}" Command="{Binding MoveDownCommand}" ToolTip="Move down (Alt+Shift+Down)" />
-                    <Border Style="{StaticResource ToolbarSeparator}" />
-                    <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Link}" Command="{Binding LinkTasksCommand}" ToolTip="Link the selected tasks in order (Ctrl+L)" />
-                    <Button Style="{StaticResource Btn.Icon}" Command="{Binding UnlinkTasksCommand}" ToolTip="Remove links (Ctrl+Shift+L)">
-                        <Path Data="{StaticResource Geo.Unlink}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4"
-                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" />
-                    </Button>
-                    <Border Style="{StaticResource ToolbarSeparator}" />
-                    <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Delete}" Command="{Binding DeleteCommand}" ToolTip="Delete (Del)" />
-                </StackPanel>
-
-                <!-- search -->
-                <Grid Grid.Column="1" MaxWidth="260" MinWidth="120" Margin="12,0" VerticalAlignment="Center">
-                    <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" c:Ui.Hint="Search tasks" Padding="28,0,52,0" MinHeight="30" />
-                    <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Search}" FontSize="12" HorizontalAlignment="Left" Margin="10,0,0,0"
-                               Foreground="{DynamicResource Text.Tertiary}" IsHitTestVisible="False" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,3,0">
-                        <Button Style="{StaticResource Btn.IconSmall}" Content="{StaticResource Icon.Cancel}" FontSize="9" Command="{Binding ClearFilterCommand}" ToolTip="Clear search and filters"
-                                Visibility="{Binding IsFiltered, Converter={StaticResource BoolToVis}}" />
-                        <ToggleButton x:Name="FilterToggle" Style="{StaticResource Toggle.Icon}" Width="24" Height="24" FontSize="11" Content="{StaticResource Icon.Filter}" ToolTip="Filter" />
-                    </StackPanel>
-                    <Popup IsOpen="{Binding IsChecked, ElementName=FilterToggle, Mode=TwoWay}" PlacementTarget="{Binding ElementName=FilterToggle}" Placement="Bottom"
-                           StaysOpen="False" AllowsTransparency="True" VerticalOffset="6" HorizontalOffset="-200">
-                        <Border Background="{DynamicResource Bg.Popup}" BorderBrush="{DynamicResource Border.Strong}" BorderThickness="1" CornerRadius="8" Padding="14" Width="260">
-                            <StackPanel>
-                                <TextBlock Text="Show only" Style="{StaticResource Text.Label}" />
-                                <CheckBox Content="Overdue tasks" IsChecked="{Binding FilterOverdue}" Margin="0,4" />
-                                <CheckBox Content="Critical path" IsChecked="{Binding FilterCritical}" Margin="0,4" />
-                                <CheckBox Content="Milestones" IsChecked="{Binding FilterMilestones}" Margin="0,4" />
-                                <CheckBox Content="Rows with issues" IsChecked="{Binding FilterIssues}" Margin="0,4" />
-                                <TextBlock Text="Status" Style="{StaticResource Text.Label}" Margin="0,12,0,5" />
-                                <ComboBox ItemsSource="{Binding StatusFilterChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding FilterStatus}" />
-                                <TextBlock Text="Assigned to" Style="{StaticResource Text.Label}" Margin="0,12,0,5" />
-                                <ComboBox IsEditable="True" ItemsSource="{Binding ResourceSuggestions}" Text="{Binding FilterResource, UpdateSourceTrigger=PropertyChanged, Delay=250}" />
-                                <Button Content="Clear filters" Style="{StaticResource Btn.Link}" Margin="0,12,0,0" Command="{Binding ClearFilterCommand}" />
-                            </StackPanel>
-                        </Border>
-                    </Popup>
-                </Grid>
-
-                <!-- zoom & view -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button x:Name="ZoomButton" Style="{StaticResource Btn.Toolbar}" Click="ZoomButton_Click" ToolTip="Timeline scale" MinWidth="98">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Calendar}" FontSize="12" />
-                            <TextBlock Text="{Binding ZoomName}" Margin="7,0,0,0" VerticalAlignment="Center" />
-                            <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.ChevronDown}" FontSize="8" Margin="6,1,0,0" Foreground="{DynamicResource Text.Tertiary}" />
-                        </StackPanel>
-                        <Button.ContextMenu>
-                            <ContextMenu>
-                                <MenuItem Header="Days" Command="{Binding ZoomToCommand}" CommandParameter="Days" />
-                                <MenuItem Header="Weeks" Command="{Binding ZoomToCommand}" CommandParameter="Weeks" />
-                                <MenuItem Header="Months" Command="{Binding ZoomToCommand}" CommandParameter="Months" />
-                                <MenuItem Header="Quarters" Command="{Binding ZoomToCommand}" CommandParameter="Quarters" />
-                                <MenuItem Header="Years" Command="{Binding ZoomToCommand}" CommandParameter="Years" />
-                                <Separator />
-                                <MenuItem Header="Fit project" InputGestureText="Ctrl+0" Command="{Binding FitToProjectCommand}" />
-                                <MenuItem Header="Go to today" InputGestureText="Ctrl+T" Command="{Binding GoToTodayCommand}" />
-                            </ContextMenu>
-                        </Button.ContextMenu>
-                    </Button>
-                    <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.ZoomOut}" Command="{Binding ZoomOutCommand}" ToolTip="Zoom out (Ctrl+Minus)" />
-                    <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.ZoomIn}" Command="{Binding ZoomInCommand}" ToolTip="Zoom in (Ctrl+Plus)" />
-                    <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Fit}" Command="{Binding FitToProjectCommand}" ToolTip="Fit the project in view (Ctrl+0)" />
-                    <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Today}" Command="{Binding GoToTodayCommand}" ToolTip="Go to today (Ctrl+T)" />
-                    <Border Style="{StaticResource ToolbarSeparator}" />
-                    <Button x:Name="ViewButton" Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.View}" Click="ViewButton_Click" ToolTip="View options">
-                        <Button.ContextMenu>
-                            <ContextMenu>
-                                <MenuItem Header="Critical path" IsCheckable="True" IsChecked="{Binding Format.ShowCriticalPath}" />
-                                <MenuItem Header="Baseline" IsCheckable="True" IsChecked="{Binding Format.ShowBaseline}" />
-                                <MenuItem Header="Dependencies" IsCheckable="True" IsChecked="{Binding Format.ShowDependencies}" />
-                                <MenuItem Header="Progress" IsCheckable="True" IsChecked="{Binding Format.ShowProgress}" />
-                                <MenuItem Header="Weekends" IsCheckable="True" IsChecked="{Binding Format.ShowWeekendShading}" />
-                                <MenuItem Header="Today line" IsCheckable="True" IsChecked="{Binding Format.ShowToday}" />
-                                <MenuItem Header="Numbering" IsCheckable="True" IsChecked="{Binding Format.ShowNumbering}" />
-                                <Separator />
-                                <MenuItem Header="Set baseline" Command="{Binding SetBaselineCommand}" ToolTip="Save the current dates as the plan to compare against" />
-                                <MenuItem Header="Clear baseline" Command="{Binding ClearBaselineCommand}" />
-                                <Separator />
-                                <MenuItem Header="Expand all" Command="{Binding ExpandAllCommand}" />
-                                <MenuItem Header="Collapse all" Command="{Binding CollapseAllCommand}" />
-                                <MenuItem Header="Sort">
-                                    <MenuItem Header="By start date" Command="{Binding SortByCommand}" CommandParameter="StartDate" />
-                                    <MenuItem Header="By finish date" Command="{Binding SortByCommand}" CommandParameter="FinishDate" />
-                                    <MenuItem Header="By name" Command="{Binding SortByCommand}" CommandParameter="Name" />
-                                    <MenuItem Header="By priority" Command="{Binding SortByCommand}" CommandParameter="Priority" />
-                                    <MenuItem Header="By duration" Command="{Binding SortByCommand}" CommandParameter="Duration" />
-                                </MenuItem>
-                                <Separator />
-                                <MenuItem Header="Find and replace…" InputGestureText="Ctrl+H" Command="{Binding Shell.FindReplaceCommand}" />
-                                <MenuItem Header="Format chart…" Command="{Binding Shell.ShowFormatPanelCommand}" />
-                            </ContextMenu>
-                        </Button.ContextMenu>
-                    </Button>
-                    <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Palette}" Command="{Binding Shell.ShowFormatPanelCommand}" ToolTip="Format the chart: theme, colours, sizes" />
-                </StackPanel>
-            </Grid>
+        <!-- ============================================================ example project banner -->
+        <Border Background="{DynamicResource Accent.Soft}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="0,0,0,1" Padding="14,7"
+                Visibility="{Binding Workspace.IsExample, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Link}" Content="Save a copy to keep it" Command="{Binding Shell.SaveAsCommand}" FontSize="12.5" />
+                <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Info}" FontSize="12" Foreground="{DynamicResource Accent.Text}" Margin="0,0,10,0" />
+                <TextBlock FontSize="12.5" Foreground="{DynamicResource Accent.Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                           Text="Example project: explore and edit freely. Nothing is saved unless you save a copy." />
+            </DockPanel>
         </Border>
 
         <!-- ============================================================ table + timeline -->
@@ -411,18 +284,14 @@
         </Grid>
 
         <!-- ============================================================ quick add -->
-        <Border Grid.Row="2" x:Name="QuickAddBar" Background="{DynamicResource Bg.SurfaceAlt}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="0,1,0,0" Padding="10,7">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" MaxWidth="560" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Add}" FontSize="12" Foreground="{DynamicResource Text.Tertiary}" Margin="6,0,10,0" />
-                <TextBox x:Name="QuickAddBox" Grid.Column="1" MinHeight="30" c:Ui.Hint="Add a task — type a name and press Enter  (add a duration: “Survey site, 3d”)"
+        <Border Grid.Row="2" x:Name="QuickAddBar" Background="{DynamicResource Bg.SurfaceAlt}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="0,1,0,0" Padding="8,5">
+            <Grid MaxWidth="640" HorizontalAlignment="Left">
+                <TextBox x:Name="QuickAddBox" MinHeight="28" Padding="28,0,8,0" c:TutorialTarget.Key="QuickAdd"
+                         c:Ui.Hint="Quick add: type a task name and press Enter. Add a duration with a comma, e.g. “Survey site, 3d”"
+                         ToolTip="Adds a task to the selected section. “Name, 3d” sets a duration; “Name, 0” adds a milestone."
                          c:TextBoxBehaviors.EnterCommand="{Binding QuickAddCommand}" c:TextBoxBehaviors.ClearOnEnter="True" />
-                <TextBlock Grid.Column="2" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="14,0,4,0" TextTrimming="CharacterEllipsis"
-                           Text="Tasks are added to the selected section. Drag bars to reschedule; drag from a bar’s end to link it." />
+                <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Add}" FontSize="11" Foreground="{DynamicResource Text.Tertiary}" Margin="10,0,0,0"
+                           HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" />
             </Grid>
         </Border>
     </Grid>

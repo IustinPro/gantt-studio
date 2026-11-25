@@ -48,6 +48,31 @@ public sealed record AppSettings
     public bool ReopenLastProject { get; init; }
     public ExportDefaults Export { get; init; } = new();
 
+    /// <summary>Width of the project and sheets panel, in device-independent pixels.</summary>
+    public double SidebarWidth { get; init; } = DefaultSidebarWidth;
+
+    /// <summary>Width of the properties panel, in device-independent pixels.</summary>
+    public double InspectorWidth { get; init; } = DefaultInspectorWidth;
+
+    /// <summary>Comma-separated ids of the tutorials the user has finished.</summary>
+    public string CompletedTutorials { get; init; } = string.Empty;
+
+    /// <summary>True once the user has closed the "take the tutorial" card on the start screen.</summary>
+    public bool TutorialCardDismissed { get; init; }
+
+    public const double DefaultSidebarWidth = 228;
+    public const double DefaultInspectorWidth = 320;
+    public const double MinSidebarWidth = 180;
+    public const double MaxSidebarWidth = 420;
+    public const double MinInspectorWidth = 272;
+    public const double MaxInspectorWidth = 520;
+
+    public bool HasCompletedTutorial(string id) =>
+        CompletedTutorials.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Contains(id, StringComparer.Ordinal);
+
+    public AppSettings WithCompletedTutorial(string id) => HasCompletedTutorial(id) ? this
+        : this with { CompletedTutorials = string.IsNullOrEmpty(CompletedTutorials) ? id : CompletedTutorials + "," + id };
+
     /// <summary>Window placement "left,top,width,height,maximized".</summary>
     public string? WindowPlacement { get; init; }
 
@@ -64,5 +89,8 @@ public sealed record AppSettings
         DefaultDateFormat = Text.DateFormats.IsValidFormat(DefaultDateFormat) ? DefaultDateFormat : "dd/MM/yyyy",
         DefaultWorkingDaysMask = DefaultWorkingDaysMask is { Length: 7 } m && m.All(c => c is '0' or '1') ? m : "0111110",
         Export = Export ?? new ExportDefaults(),
+        SidebarWidth = double.IsFinite(SidebarWidth) ? Math.Clamp(SidebarWidth, MinSidebarWidth, MaxSidebarWidth) : DefaultSidebarWidth,
+        InspectorWidth = double.IsFinite(InspectorWidth) ? Math.Clamp(InspectorWidth, MinInspectorWidth, MaxInspectorWidth) : DefaultInspectorWidth,
+        CompletedTutorials = CompletedTutorials ?? string.Empty,
     };
 }

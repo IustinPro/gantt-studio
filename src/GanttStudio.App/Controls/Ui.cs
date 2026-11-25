@@ -31,4 +31,14 @@ public static class Ui
 
     public static string? GetIcon(DependencyObject o) => (string?)o.GetValue(IconProperty);
     public static void SetIcon(DependencyObject o, string? v) => o.SetValue(IconProperty, v);
+
+    /// <summary>
+    /// Set on a toolbar when the window is narrow; inherited so that button labels can hide
+    /// themselves and leave only the icon (the tooltip still names the command).
+    /// </summary>
+    public static readonly DependencyProperty IsCompactProperty = DependencyProperty.RegisterAttached(
+        "IsCompact", typeof(bool), typeof(Ui), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+
+    public static bool GetIsCompact(DependencyObject o) => (bool)o.GetValue(IsCompactProperty);
+    public static void SetIsCompact(DependencyObject o, bool v) => o.SetValue(IsCompactProperty, v);
 }

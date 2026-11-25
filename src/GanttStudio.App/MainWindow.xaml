@@ -8,7 +8,7 @@
         FontFamily="{StaticResource UiFont}" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True"
         AllowDrop="True">
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
+        <WindowChrome CaptionHeight="34" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
 
     <Window.InputBindings>
@@ -32,72 +32,41 @@
     <Border x:Name="RootBorder">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition x:Name="TitleRow" Height="46" />
+                <RowDefinition x:Name="TitleRow" Height="34" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- ======================================================= title bar + main toolbar -->
-            <Border x:Name="TitleBar" Background="{DynamicResource Bg.Chrome}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="0,0,0,1">
+            <!-- ======================================================= title bar -->
+            <Border x:Name="TitleBar" Background="{DynamicResource Bg.Chrome}">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Orientation="Horizontal" Margin="14,0,8,0" VerticalAlignment="Center">
-                        <Image Source="/Assets/AppIcon.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality" />
-                        <TextBlock Text="{Binding AppName}" Margin="9,0,0,1" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" Margin="12,0,8,0" VerticalAlignment="Center">
+                        <Image Source="/Assets/AppIcon.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock Text="{Binding AppName}" Margin="8,0,0,1" FontSize="12" Foreground="{DynamicResource Text.Secondary}" VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
-                        <Border Style="{StaticResource ToolbarSeparator}" Margin="4,0,8,0" />
-                        <Button Style="{StaticResource Btn.Toolbar}" Command="{Binding NewProjectCommand}" ToolTip="New project (Ctrl+N)">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Add}" FontSize="13" />
-                                <TextBlock Text="New" Margin="7,0,0,0" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="OpenButton" Style="{StaticResource Btn.Toolbar}" Click="OpenMenu_Click" ToolTip="Open a project (Ctrl+O)">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Folder}" FontSize="13" />
-                                <TextBlock Text="Open" Margin="7,0,0,0" VerticalAlignment="Center" />
-                                <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.ChevronDown}" FontSize="8" Margin="6,1,0,0" Foreground="{DynamicResource Text.Tertiary}" />
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Save}" Command="{Binding SaveCommand}" ToolTip="Save (Ctrl+S)" />
-                        <Border Style="{StaticResource ToolbarSeparator}" />
-                        <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Undo}" Command="{Binding UndoCommand}" ToolTip="{Binding UndoToolTip}" />
-                        <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Redo}" Command="{Binding RedoCommand}" ToolTip="{Binding RedoToolTip}" />
-                        <Border Style="{StaticResource ToolbarSeparator}" />
-                        <Button Style="{StaticResource Btn.Toolbar}" Command="{Binding ExportCommand}" ToolTip="Export as PDF, image or spreadsheet (Ctrl+E)">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Export}" FontSize="13" />
-                                <TextBlock Text="Export" Margin="7,0,0,0" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Print}" Command="{Binding PrintPreviewCommand}" ToolTip="Print preview (Ctrl+P)" />
+                    <!-- project and sheet -->
+                    <TextBlock Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis" Margin="12,0"
+                               Visibility="{Binding HasWorkspace, Converter={StaticResource BoolToVis}}" ToolTip="{Binding Workspace.FilePath}">
+                        <Run Text="{Binding Workspace.ProjectName, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="  ›  " Foreground="{DynamicResource Text.Tertiary}" /><Run Text="{Binding Workspace.ActiveSheet.Name, Mode=OneWay}" Foreground="{DynamicResource Text.Secondary}" /><Run Text="{Binding Workspace.DirtyMarker, Mode=OneWay}" Foreground="{DynamicResource Text.Tertiary}" />
+                    </TextBlock>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,4,0" WindowChrome.IsHitTestVisibleInChrome="True"
+                                Visibility="{Binding HasWorkspace, Converter={StaticResource BoolToVis}}">
+                        <ToggleButton Style="{StaticResource Toggle.Icon}" Width="30" Height="26" FontSize="12" Content="{StaticResource Icon.Present}" IsChecked="{Binding IsPresentationMode}"
+                                      ToolTip="Presentation mode: hide the panels and editing tools (F5)" />
+                        <Button Style="{StaticResource Btn.Icon}" Width="30" Height="26" FontSize="12" Content="{StaticResource Icon.FullScreen}" Command="{Binding ToggleFullScreenCommand}"
+                                ToolTip="Full-screen chart (F11)" />
                     </StackPanel>
 
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                Visibility="{Binding HasWorkspace, Converter={StaticResource BoolToVis}}" Margin="12,0">
-                        <TextBlock Text="{Binding Workspace.ProjectName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="360" />
-                        <TextBlock Text="  ·  " Foreground="{DynamicResource Text.Tertiary}" />
-                        <TextBlock Text="{Binding Workspace.SavedStatus}" Foreground="{DynamicResource Text.Tertiary}" FontSize="12" VerticalAlignment="Center" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0" WindowChrome.IsHitTestVisibleInChrome="True">
-                        <ToggleButton Style="{StaticResource Toggle.Icon}" Content="{StaticResource Icon.Present}" IsChecked="{Binding IsPresentationMode}"
-                                      Visibility="{Binding HasWorkspace, Converter={StaticResource BoolToVis}}" ToolTip="Presentation mode (F5)" />
-                        <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.FullScreen}" Command="{Binding ToggleFullScreenCommand}"
-                                Visibility="{Binding HasWorkspace, Converter={StaticResource BoolToVis}}" ToolTip="Full-screen chart (F11)" />
-                        <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Settings}" Command="{Binding ShowSettingsCommand}" ToolTip="Settings" />
-                        <Button x:Name="HelpButton" Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Help}" Click="HelpMenu_Click" ToolTip="Help" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="4" Orientation="Horizontal">
+                    <StackPanel Grid.Column="3" Orientation="Horizontal">
                         <Button Style="{StaticResource Btn.Caption}" Content="{StaticResource Icon.Minimize}" Click="Minimize_Click" ToolTip="Minimise" />
                         <Button x:Name="MaxButton" Style="{StaticResource Btn.Caption}" Content="{StaticResource Icon.Maximize}" Click="Maximize_Click" ToolTip="Maximise" />
                         <Button Style="{StaticResource Btn.CaptionClose}" Content="{StaticResource Icon.Close}" Click="Close_Click" ToolTip="Close" />
@@ -105,8 +74,11 @@
                 </Grid>
             </Border>
 
+            <!-- ======================================================= toolbar -->
+            <v:MainToolbar x:Name="Toolbar" Grid.Row="1" Visibility="{Binding IsFullScreen, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+
             <!-- ======================================================= content -->
-            <Grid Grid.Row="1">
+            <Grid x:Name="ContentHost" Grid.Row="2">
                 <v:StartView DataContext="{Binding Start}"
                              Visibility="{Binding DataContext.ShowStart, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
                 <v:WorkspaceView x:Name="WorkspaceHost" DataContext="{Binding Workspace}"

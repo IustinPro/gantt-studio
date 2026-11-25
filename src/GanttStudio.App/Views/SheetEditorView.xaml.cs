@@ -155,7 +155,6 @@ public partial class SheetEditorView : UserControl
             ApplyTableWidth();
             var presenting = _vm?.Shell.IsPresentationMode == true || _vm?.Shell.IsFullScreen == true;
             QuickAddBar.Visibility = presenting ? Visibility.Collapsed : Visibility.Visible;
-            EditTools.Visibility = presenting ? Visibility.Collapsed : Visibility.Visible;
         }
     }
 
@@ -553,22 +552,6 @@ public partial class SheetEditorView : UserControl
         _dropTarget = null;
     }
 
-    // ------------------------------------------------------------------ toolbar menus
-
-    private void ZoomButton_Click(object sender, RoutedEventArgs e) => OpenMenu(ZoomButton);
-
-    private void ViewButton_Click(object sender, RoutedEventArgs e) => OpenMenu(ViewButton);
-
-    private static void OpenMenu(Button button)
-    {
-        if (button.ContextMenu is null) return;
-        button.ContextMenu.PlacementTarget = button;
-        button.ContextMenu.Placement = PlacementMode.Bottom;
-        button.ContextMenu.VerticalOffset = 4;
-        button.ContextMenu.DataContext = button.DataContext;
-        button.ContextMenu.IsOpen = true;
-    }
-
     // ------------------------------------------------------------------ keyboard
 
     /// <summary>Handles editor shortcuts. Returns true when the key was used.</summary>
@@ -586,13 +569,6 @@ public partial class SheetEditorView : UserControl
             EndRowDrag(commit: false);
             return true;
         }
-        if (ctrl && key == Key.F)
-        {
-            SearchBox.Focus();
-            SearchBox.SelectAll();
-            return true;
-        }
-
         var focused = Keyboard.FocusedElement as DependencyObject;
         var typing = focused is TextBox or PasswordBox || (focused is ComboBox { IsEditable: true }) || _isEditing;
         if (typing) return false;
