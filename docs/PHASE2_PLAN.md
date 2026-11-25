@@ -116,3 +116,40 @@ New: `ViewModels/Tutorial/*` (engine, steps, tested), `App/Controls/TutorialOver
 ### E. Regression
 Unit tests, the extended Windows smoke test (including the tutorial end to end and several window
 sizes), and screenshot review.
+
+## 3. Outcome
+
+Everything in section 2 was carried out. Measured results and what is still open:
+
+### Performance after the changes
+
+Same benchmark, same machine:
+
+| rows | drag a bar | zoom step | undo+redo | before → after (drag) |
+|---:|---:|---:|---:|---|
+| 1,000 | 14 ms | under 0.1 ms | 20 ms | 48 → 14 ms |
+| 2,000 | 40 ms | under 0.1 ms | 46 ms | 182 → 40 ms |
+
+The Windows smoke test (GitHub's Windows runners, real WPF rendering included) measured 46–131 ms for an edit on a
+2,000-row plan, and 22–66 ms for 20 zoom steps with redraw, down from 1,040 ms. Run-to-run variation on shared runners is large.
+Editing still scales linearly with project size, because each edit re-checks the whole schedule. Undo history now
+scales its depth with project size (25–150 steps) to bound memory.
+
+### Bugs found and fixed while testing
+
+- Quick add with a duration took two undo steps.
+- Toolbar groups showed buttons with no command on the start screen and in presentation mode.
+- The example-project banner showed on every project (binding to an internal property).
+- The tutorial's first card was empty.
+- Values that can't be stored (NaN, out-of-range dates, duplicate ids) could make every later save fail. They're now repaired, and the file writer refuses nothing it can fix.
+- Zooming re-analysed the whole plan. Predecessor text was rebuilt with a scan of every link for each row.
+
+New guards against these classes of bug: one-undo-step tests for 29 kinds of edit; a XAML check for bindings that resolve
+against the wrong DataContext; a smoke-test check for visible buttons with no command; and the smoke test now fails on any
+WPF binding error.
+
+### Not done / known limits
+
+- The executable isn't code-signed, so Windows SmartScreen asks for confirmation on first run.
+- The tutorial overlay lives in the main window. In the New project and Export dialogs, the step card explains what to do but doesn't highlight controls inside the dialog.
+- Testing ran on GitHub's Windows runners and with automated checks; nobody has used it by hand on a low-end laptop yet.

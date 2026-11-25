@@ -185,4 +185,22 @@ public class DocumentTests
         Assert.Equal("#5B8DB8", RgbColor.FromHex("#5b8db8").ToHex());
         Assert.Equal(RgbColor.White, RgbColor.Black.ContrastingText(RgbColor.Black, RgbColor.White));
     }
+
+    [Fact]
+    public void Undo_depth_shrinks_for_very_large_plans()
+    {
+        var small = new Project();
+        small.Sheets.Add(new Sheet());
+        for (var i = 0; i < 50; i++) small.Sheets[0].Tasks.Add(new TaskItem { Name = $"T{i}" });
+        Assert.Equal(150, ProjectDocument.UndoCapacityFor(small));
+
+        var large = new Project();
+        large.Sheets.Add(new Sheet());
+        for (var i = 0; i < 3000; i++) large.Sheets[0].Tasks.Add(new TaskItem { Name = $"T{i}" });
+        Assert.Equal(50, ProjectDocument.UndoCapacityFor(large));
+
+        var doc = new ProjectDocument(large);
+        for (var i = 0; i < 80; i++) doc.Execute($"Edit {i}", p => p.Sheets[0].Tasks[0].Name = $"Name {i}");
+        Assert.Equal(50, doc.History.UndoCount);
+    }
 }

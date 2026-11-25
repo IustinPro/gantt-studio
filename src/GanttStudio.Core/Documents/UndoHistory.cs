@@ -15,6 +15,11 @@ public sealed class UndoHistory
     private readonly Stack<Entry> _redo = new();
 
     public int Capacity { get; set; } = 150;
+
+    /// <summary>A lower limit for large projects (set by the document from the project size), if any.</summary>
+    public int? SizeLimit { get; set; }
+
+    private int EffectiveCapacity => SizeLimit is { } l ? Math.Min(Capacity, l) : Capacity;
     public TimeSpan CoalesceWindow { get; set; } = TimeSpan.FromSeconds(2.5);
 
     public bool CanUndo => _undo.Count > 0;
@@ -37,7 +42,7 @@ public sealed class UndoHistory
     internal void Push(Entry entry)
     {
         _undo.AddLast(entry);
-        while (_undo.Count > Capacity) _undo.RemoveFirst();
+        while (_undo.Count > EffectiveCapacity) _undo.RemoveFirst();
         _redo.Clear();
     }
 
@@ -56,7 +61,7 @@ public sealed class UndoHistory
     internal void PushUndoKeepRedo(Entry e)
     {
         _undo.AddLast(e);
-        while (_undo.Count > Capacity) _undo.RemoveFirst();
+        while (_undo.Count > EffectiveCapacity) _undo.RemoveFirst();
     }
 
     public void Clear()

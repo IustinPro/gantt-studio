@@ -109,12 +109,25 @@ public sealed class ProjectDocument
         }
 
         if (!coalesced)
+        {
+            History.SizeLimit = UndoCapacityFor(Project);
             History.Push(new UndoHistory.Entry(description, snapshot, _currentStateId, coalesceKey, now, ActiveSheetProvider?.Invoke()));
+        }
         Project.ModifiedUtc = now;
         _currentStateId = NextStateId();
         Version++;
         ContentVersion++;
         Changed?.Invoke(this, new DocumentChangedEventArgs(DocumentChangeKind.Edit, description));
+    }
+
+    /// <summary>
+    /// Each undo step keeps a full copy of the project, so very large plans keep fewer steps to
+    /// stay light on memory: about 150,000 rows of history in total, between 25 and 150 steps.
+    /// </summary>
+    public static int UndoCapacityFor(Project project)
+    {
+        var rows = Math.Max(1, project.Sheets.Sum(s => s.Tasks.Count));
+        return Math.Clamp(150_000 / rows, 25, 150);
     }
 
     /// <summary>
