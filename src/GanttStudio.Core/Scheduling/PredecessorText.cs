@@ -16,10 +16,28 @@ public static partial class PredecessorText
 
     public sealed record Entry(Guid PredecessorId, DependencyType Type, int Lag);
 
-    public static string Format(Sheet sheet, Guid successorId, IReadOnlyDictionary<Guid, string> wbs)
+    public static string Format(Sheet sheet, Guid successorId, IReadOnlyDictionary<Guid, string> wbs) =>
+        Format(sheet.Dependencies.Where(d => d.SuccessorId == successorId), wbs);
+
+    /// <summary>
+    /// Formats every row's predecessors in one pass (id → text, rows without links are absent).
+    /// Use this when formatting many rows: it avoids scanning all links once per row.
+    /// </summary>
+    public static Dictionary<Guid, string> FormatAll(Sheet sheet, IReadOnlyDictionary<Guid, string> wbs)
+    {
+        var result = new Dictionary<Guid, string>();
+        foreach (var group in sheet.Dependencies.GroupBy(d => d.SuccessorId))
+        {
+            var text = Format(group, wbs);
+            if (text.Length > 0) result[group.Key] = text;
+        }
+        return result;
+    }
+
+    private static string Format(IEnumerable<Dependency> incoming, IReadOnlyDictionary<Guid, string> wbs)
     {
         var sb = new StringBuilder();
-        foreach (var d in sheet.Dependencies.Where(d => d.SuccessorId == successorId))
+        foreach (var d in incoming)
         {
             if (!wbs.TryGetValue(d.PredecessorId, out var number)) continue;
             if (sb.Length > 0) sb.Append(", ");

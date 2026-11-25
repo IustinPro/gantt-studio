@@ -33,6 +33,7 @@ public static class CsvExporter
             var analysis = SheetAnalyzer.Analyze(job.Project, sheet, job.Today);
             var blocks = job.Sheets.Count == 1 ? job.Options.OnlyBlocks : null;
             var include = IncludedRows(sheet, blocks);
+            var predecessors = PredecessorText.FormatAll(sheet, analysis.IdToWbs);
             foreach (var t in sheet.Tasks)
             {
                 if (!include.Contains(t.Id)) continue;
@@ -52,7 +53,7 @@ public static class CsvExporter
                 cells.Add(t.IsSection ? string.Empty : t.Priority.ToDisplay());
                 cells.Add(job.Project.FindCategory(t.CategoryId)?.Name ?? string.Empty);
                 cells.Add(t.AssignedTo);
-                cells.Add(PredecessorText.Format(sheet, t.Id, analysis.IdToWbs));
+                cells.Add(predecessors.GetValueOrDefault(t.Id, string.Empty));
                 cells.Add(t.BaselineStart is { } bs ? Iso(bs) : string.Empty);
                 cells.Add(t.BaselineFinish is { } bf ? Iso(bf) : string.Empty);
                 if (job.Options.IncludeNotes)

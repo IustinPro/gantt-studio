@@ -225,6 +225,14 @@ public sealed partial class ExportViewModel : DialogViewModel, IDisposable
     internal ExportJob BuildJob() =>
         ExportJob.For(_ws.Document.Project, _ws.ActiveSheet?.Sheet, BuildOptions(), _main.Services.Clock.Today, id => _main.FindTheme(id));
 
+    /// <summary>A job over a private copy of the project, safe to run in the background while editing continues.</summary>
+    internal ExportJob BuildSnapshotJob()
+    {
+        var copy = _ws.Document.Project.Clone();
+        var current = _ws.ActiveSheet is { } a ? copy.FindSheet(a.SheetId) : null;
+        return ExportJob.For(copy, current, BuildOptions(), _main.Services.Clock.Today, id => _main.FindTheme(id));
+    }
+
     // ------------------------------------------------------------------ preview
 
     [ObservableProperty] private byte[]? _previewPng;
@@ -356,11 +364,8 @@ public sealed partial class ExportViewModel : DialogViewModel, IDisposable
         var folder = _ws.Document.FilePath is { } fp ? Path.GetDirectoryName(fp) : _main.Settings.EffectiveProjectLocation;
         var path = _main.Services.Files.SaveExport(suggested, ext, Exporter.FilterName(Format), folder);
         if (path is null) return false;
-        var result = Exporter.Export(job, path);
-        foreach (var w in result.Warnings) _main.Notify(w, MessageKind.Warning);
-        var first = result.Files[0];
-        _main.Notify(result.Files.Count == 1 ? $"Exported {Path.GetFileName(first)}" : $"Exported {result.Files.Count} files", MessageKind.Info,
-            "Open", () => _main.Services.Shell.OpenWithDefaultApp(first));
+        // Close the dialog straight away; the file is written in the background.
+        _ = _main.ExportInBackgroundAsync(BuildSnapshotJob(), path);
         return true;
     }
 

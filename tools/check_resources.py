@@ -48,6 +48,22 @@ for f in xaml_files:
                     line = text[:m.start()].count("\n") + 1
                     errors.append(f"{f.relative_to(root)}:{line}: StaticResource '{key}' comes from a dictionary merged later ({sources})")
 
+# An element that sets DataContext="{Binding ...}" resolves its *other* bindings against that new
+# context too, so a Visibility/IsEnabled binding meant for the outer context silently fails
+# (the element stays visible with dead commands). Put such bindings on an outer element.
+element = re.compile(r'<([A-Za-z_:.]+)\s([^<>]*?)/?>', re.S)
+for f in xaml_files:
+    text = f.read_text(encoding="utf-8")
+    for m in element.finditer(text):
+        attrs = m.group(2)
+        if not re.search(r'\bDataContext="\{Binding', attrs):
+            continue
+        for prop in ("Visibility", "IsEnabled"):
+            b = re.search(r'\b' + prop + r'="(\{Binding[^"]*)"', attrs)
+            if b and "RelativeSource" not in b.group(1) and "ElementName" not in b.group(1) and "Source=" not in b.group(1):
+                line = text[:m.start()].count("\n") + 1
+                errors.append(f"{f.relative_to(root)}:{line}: {prop} binding on an element that also sets DataContext resolves against the new DataContext; move it to an outer element")
+
 code_ref = re.compile(r'(?:FindResource|TryFindResource|SetResourceReference\([^,]+,)\s*\(?\s*"([^"]+)"')
 for f in cs_files:
     text = f.read_text(encoding="utf-8")

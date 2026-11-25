@@ -232,9 +232,22 @@ public partial class SheetEditorView : UserControl
     {
         if (_vm is null) return;
         var desired = IsPresenting ? Math.Min(360, _vm.TableWidth) : _vm.TableWidth;
-        // Always leave room for the timeline: on narrow windows the table gives way.
+        // The timeline is the main view: on narrower windows the table gives way, and it then
+        // ends on a column edge instead of cutting a column in half.
         var available = EditorGrid.ActualWidth;
-        if (available > 0) desired = Math.Min(desired, Math.Max(160, (available - 17) * 0.62));
+        var cap = Math.Max(160, (available - 17) * 0.45);
+        if (available > 0 && desired > cap)
+        {
+            double sum = 0, snapped = 0;
+            foreach (var col in TaskGrid.Columns.OrderBy(c => c.DisplayIndex))
+            {
+                var w = col.ActualWidth > 0 ? col.ActualWidth : col.Width.DisplayValue;
+                if (!double.IsFinite(w) || sum + w > cap) break;
+                sum += w;
+                snapped = sum;
+            }
+            desired = snapped >= 160 ? snapped + 1 : cap;
+        }
         TableColumn.Width = new GridLength(Math.Round(desired));
     }
 

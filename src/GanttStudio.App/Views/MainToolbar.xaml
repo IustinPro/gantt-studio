@@ -39,8 +39,10 @@
                     <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Redo}" Command="{Binding RedoCommand}" ToolTip="{Binding RedoToolTip}" />
                 </StackPanel>
 
-                <!-- insert + structure (hidden while presenting) -->
-                <StackPanel Orientation="Horizontal" Visibility="{Binding ShowEditTools, Converter={StaticResource BoolToVis}}" DataContext="{Binding Workspace.ActiveSheet}">
+                <!-- insert + structure (hidden while presenting). Visibility sits on an outer element:
+                     a DataContext set on the same element would make its Visibility binding look at the sheet. -->
+                <ContentControl Focusable="False" Visibility="{Binding ShowEditTools, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal" DataContext="{Binding Workspace.ActiveSheet}">
                     <Border Style="{StaticResource ToolbarSeparator}" />
                     <Button Style="{StaticResource Btn.Toolbar}" Command="{Binding AddTaskCommand}" c:TutorialTarget.Key="AddTask"
                             ToolTip="Add a task (Ctrl+Enter). With a section selected, the task goes inside it.">
@@ -77,10 +79,11 @@
                             ToolTip="Link the selected tasks so each starts after the previous one finishes (Ctrl+L)" />
                     <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Delete}" Command="{Binding DeleteCommand}" ToolTip="Delete the selected rows (Del)" />
                 </StackPanel>
+                </ContentControl>
 
                 <!-- view -->
-                <StackPanel Orientation="Horizontal" Visibility="{Binding HasWorkspace, Converter={StaticResource BoolToVis}}" DataContext="{Binding Workspace.ActiveSheet}"
-                            c:TutorialTarget.Key="Zoom">
+                <ContentControl Focusable="False" Visibility="{Binding HasWorkspace, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal" DataContext="{Binding Workspace.ActiveSheet}" c:TutorialTarget.Key="Zoom">
                     <Border Style="{StaticResource ToolbarSeparator}" />
                     <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.ZoomOut}" Command="{Binding ZoomOutCommand}" ToolTip="Zoom out (Ctrl+Minus, or Ctrl + mouse wheel)" />
                     <Button x:Name="ZoomButton" Style="{StaticResource Btn.Toolbar}" Click="ZoomButton_Click" ToolTip="Timeline scale" MinWidth="92" Padding="6,0">
@@ -134,6 +137,7 @@
                         </Button.ContextMenu>
                     </Button>
                 </StackPanel>
+                </ContentControl>
             </StackPanel>
 
             <!-- ============================================================ middle: search -->

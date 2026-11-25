@@ -214,6 +214,9 @@
                                     <DataTrigger Binding="{Binding IsDirty}" Value="True">
                                         <Setter Property="Fill" Value="{DynamicResource Warning}" />
                                     </DataTrigger>
+                                    <DataTrigger Binding="{Binding FilePath}" Value="{x:Null}">
+                                        <Setter Property="Fill" Value="{DynamicResource Text.Tertiary}" />
+                                    </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Ellipse.Style>

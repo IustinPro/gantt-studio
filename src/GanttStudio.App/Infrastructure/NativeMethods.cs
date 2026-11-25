@@ -26,9 +26,9 @@ internal static class NativeMethods
             var pref = DWMWCP_ROUND;
             DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref pref, sizeof(int));
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // not supported on this OS
+            Log.Info($"Rounded window corners not available: {ex.Message}"); // Windows 10
         }
     }
 
@@ -41,9 +41,9 @@ internal static class NativeMethods
         {
             padded = GetSystemMetrics(SM_CXPADDEDBORDER);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // ignore
+            Log.Info($"Reading the frame size failed, using defaults: {ex.Message}");
         }
         var dpiScale = 1.0;
         if (Application.Current?.MainWindow is { } w && PresentationSource.FromVisual(w) is { CompositionTarget: { } ct })
@@ -88,9 +88,9 @@ internal static class NativeMethods
                 return new Rect(tl, br);
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // fall through
+            Log.Info($"Reading the monitor bounds failed, using the primary screen: {ex.Message}");
         }
         return new Rect(0, 0, SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight);
     }

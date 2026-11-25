@@ -63,6 +63,8 @@ public partial class MainToolbar : UserControl
             menu.Items.Add(new Separator());
             menu.Items.Add(new MenuItem { Header = "Save as…", InputGestureText = "Ctrl+Shift+S", Command = vm.SaveAsCommand, Icon = MenuIcon("Icon.SaveAs") });
             menu.Items.Add(new MenuItem { Header = "Save a copy…", Command = vm.SaveCopyCommand, Icon = MenuIcon("Icon.Copy") });
+            menu.Items.Add(new MenuItem { Header = "Open a previous version…", Command = vm.OpenPreviousVersionCommand, Icon = MenuIcon("Icon.History"),
+                ToolTip = "Versions kept automatically when saving replaced this project's file" });
             menu.Items.Add(new MenuItem { Header = "Rename project…", Command = vm.RenameProjectCommand, Icon = MenuIcon("Icon.Rename") });
             menu.Items.Add(new MenuItem { Header = "Project settings…", Command = vm.ProjectSettingsCommand, Icon = MenuIcon("Icon.Settings") });
             menu.Items.Add(new Separator());

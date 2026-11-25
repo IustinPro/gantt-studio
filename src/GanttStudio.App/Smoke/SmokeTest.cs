@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -88,6 +89,24 @@ internal static class SmokeTest
 
     private static Visual Root(Window w) => (Visual)VisualTreeHelper.GetChild(w, 0);
 
+    /// <summary>
+    /// Fails if a visible button has a Command binding that resolved to nothing: such a button
+    /// looks usable but does nothing when clicked.
+    /// </summary>
+    private static void CheckNoDeadButtons(DependencyObject root, string where)
+    {
+        var dead = new List<string>();
+        void Walk(DependencyObject d)
+        {
+            if (d is System.Windows.Controls.Primitives.ButtonBase b && b.IsVisible &&
+                BindingOperations.GetBindingExpression(b, System.Windows.Controls.Primitives.ButtonBase.CommandProperty) is not null && b.Command is null)
+                dead.Add(b.ToolTip?.ToString() ?? b.Content?.ToString() ?? b.Name);
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++) Walk(VisualTreeHelper.GetChild(d, i));
+        }
+        Walk(root);
+        if (dead.Count > 0) throw new InvalidOperationException($"Buttons with no command on {where}: {string.Join(" | ", dead)}");
+    }
+
     /// <summary>Forces every application resource to load so a broken one is reported by key.</summary>
     private static void CheckAllResources(string label)
     {
@@ -142,7 +161,12 @@ internal static class SmokeTest
 
         await Step("resources (light)", async () => { CheckAllResources("light"); await Idle(50); });
 
-        await Step("start screen", async () => { await Idle(); Shot(Root(window), "01-start"); });
+        await Step("start screen", async () =>
+        {
+            await Idle();
+            Shot(Root(window), "01-start");
+            CheckNoDeadButtons(window, "the start screen");
+        });
 
         await Step("open sample", async () =>
         {
@@ -150,6 +174,7 @@ internal static class SmokeTest
             await Idle(900);
             if (main.Workspace?.ActiveSheet is null) throw new InvalidOperationException("Sample did not open.");
             Shot(Root(window), "02-workspace");
+            CheckNoDeadButtons(window, "the workspace");
         });
 
         var ws = main.Workspace!;
@@ -249,6 +274,7 @@ internal static class SmokeTest
             main.IsPresentationMode = true;
             await Idle(600);
             Shot(Root(window), "12-presentation");
+            CheckNoDeadButtons(window, "presentation mode");
             main.IsPresentationMode = false;
             await Idle(300);
         });
@@ -316,7 +342,7 @@ internal static class SmokeTest
             var count = Sheet().Sheet.Tasks.Count;
             main.CloseWorkspace(force: true);
             await Idle(300);
-            main.OpenPath(path);
+            await main.OpenPathAsync(path);
             await Idle(700);
             if (main.Workspace?.ActiveSheet?.Sheet.Tasks.Count != count) throw new InvalidOperationException("Reopened project differs.");
             Shot(Root(window), "40-reopened");
@@ -343,9 +369,9 @@ internal static class SmokeTest
             ProjectFileStore.Save(p, path);
             main.CloseWorkspace(force: true);
             var sw = Stopwatch.StartNew();
-            main.OpenPath(path);
+            await main.OpenPathAsync(path);
+            Write($"     opened 2000-row project in {sw.ElapsedMilliseconds} ms (loaded in the background)");
             await Idle(300);
-            Write($"     opened 2000-row project in {sw.ElapsedMilliseconds} ms");
             var vm = Sheet();
             sw.Restart();
             vm.Select(vm.Rows[50].Id);

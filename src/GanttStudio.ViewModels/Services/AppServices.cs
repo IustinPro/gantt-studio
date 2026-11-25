@@ -16,4 +16,10 @@ public sealed class AppServices
     public required ITimerFactory Timers { get; init; }
     public required AppDatabase Database { get; init; }
     public IClock Clock { get; init; } = SystemClock.Instance;
+
+    /// <summary>Where slow work runs. Defaults to the thread pool.</summary>
+    public IBackgroundRunner Background { get; init; } = new ThreadPoolRunner();
+
+    /// <summary>Where failures are recorded for diagnosis.</summary>
+    public IDiagnostics Diagnostics { get; init; } = new MemoryDiagnostics();
 }

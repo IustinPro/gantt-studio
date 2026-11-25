@@ -77,7 +77,7 @@ public static class ChartModelBuilder
         }
 
         var rows = new List<ChartRow>(tasks.Count);
-        var dateFormat = settings.DateFormat;
+        var predecessors = PredecessorText.FormatAll(sheet, analysis.IdToWbs);
         for (var i = 0; i < tasks.Count; i++)
         {
             if (!include[i]) continue;
@@ -108,7 +108,7 @@ public static class ChartModelBuilder
                 StatusText = (a?.EffectiveStatus ?? t.Status).ToDisplay(),
                 PriorityText = t.IsSection ? string.Empty : t.Priority.ToDisplay(),
                 CategoryName = category?.Name ?? string.Empty,
-                Predecessors = PredecessorText.Format(sheet, t.Id, analysis.IdToWbs),
+                Predecessors = predecessors.GetValueOrDefault(t.Id, string.Empty),
                 Description = t.Description,
                 Notes = t.Notes,
             });

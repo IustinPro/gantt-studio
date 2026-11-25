@@ -24,6 +24,8 @@ public static class Log
         }
     }
 
+    public static string? Folder => _folder;
+
     public static string? CurrentFile => _folder is null ? null : Path.Combine(_folder, $"app-{DateTime.Now:yyyyMMdd}.log");
 
     public static void Info(string message) => Write("INFO", message);
@@ -44,4 +46,12 @@ public static class Log
             // ignore
         }
     }
+}
+
+/// <summary>Sends view-model diagnostics to the log file.</summary>
+public sealed class LogDiagnostics : ViewModels.Services.IDiagnostics
+{
+    public string? LogFolder => Log.Folder;
+    public void Info(string message) => Log.Info(message);
+    public void Error(string message, Exception? exception = null) => Log.Error(message, exception);
 }

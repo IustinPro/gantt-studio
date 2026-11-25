@@ -213,6 +213,15 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Zoom or a width changed: the rows are the same, so only notify the view and redraw.</summary>
+    internal void RefreshLayout()
+    {
+        OnPropertyChanged(nameof(PixelsPerDay));
+        OnPropertyChanged(nameof(ZoomName));
+        OnPropertyChanged(nameof(TableWidth));
+        ChartChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Rebuilds only the chart model (e.g. after the app theme changed).</summary>
     public void RefreshChart()
     {
@@ -369,7 +378,9 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
         }
         catch (InvalidOperationException ex)
         {
-            Main.Notify(ex.Message, MessageKind.Warning);
+            // An edit that broke an internal rule: the document has already been restored.
+            Services.Diagnostics.Error($"Edit \"{description}\" was rejected", ex);
+            Main.Notify("That change couldn't be made, so nothing was changed. " + ex.Message, MessageKind.Warning);
             return false;
         }
     }
@@ -571,10 +582,10 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
         return last;
     }
 
-    private Guid InsertRow(TaskKind kind, string name, bool asChildOfSelectedSection, bool topLevel)
+    private Guid InsertRow(TaskKind kind, string name, bool asChildOfSelectedSection, bool topLevel, int? duration = null)
     {
         var newId = Guid.NewGuid();
-        var duration = Math.Max(1, Main.Settings.DefaultTaskDuration);
+        duration = Math.Max(1, duration ?? Main.Settings.DefaultTaskDuration);
         var ok = Execute($"Add {kind.ToDisplay().ToLowerInvariant()}", (p, s) =>
         {
             var cal = p.Calendar;
@@ -589,7 +600,7 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
                 var at = root >= 0 ? OutlineOperations.BlockEnd(s.Tasks, root) : s.Tasks.Count;
                 reference = LastScheduledIn(s, 0, at);
                 item.Level = 0;
-                SetDefaultDates(item, NextStart(reference), duration, cal);
+                SetDefaultDates(item, NextStart(reference), duration.Value, cal);
                 OutlineOperations.InsertAt(s, at, item);
                 return;
             }
@@ -599,7 +610,7 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
                 reference = LastScheduledIn(s, i + 1, end) ?? (s.Tasks[i].ManualDates ? s.Tasks[i] : null);
                 var start = reference is null ? NextStart(LastScheduledIn(s, 0, i)) : NextStart(reference);
                 if (reference is not null && reference == s.Tasks[i]) start = cal.SnapStart(s.Tasks[i].Start);
-                SetDefaultDates(item, start, duration, cal);
+                SetDefaultDates(item, start, duration.Value, cal);
                 s.Tasks[i].IsCollapsed = false;
                 OutlineOperations.AddChild(s, s.Tasks[i].Id, item);
                 return;
@@ -607,13 +618,13 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
             if (i >= 0)
             {
                 reference = s.Tasks[i].IsSection ? LastScheduledIn(s, i, OutlineOperations.BlockEnd(s.Tasks, i)) : s.Tasks[i];
-                SetDefaultDates(item, NextStart(reference), duration, cal);
+                SetDefaultDates(item, NextStart(reference), duration.Value, cal);
                 OutlineOperations.InsertAfter(s, s.Tasks[i].Id, item);
                 return;
             }
             // Nothing selected: append to the last top-level section if there is one, otherwise at the end.
             reference = LastScheduledIn(s, 0, s.Tasks.Count);
-            SetDefaultDates(item, NextStart(reference), duration, cal);
+            SetDefaultDates(item, NextStart(reference), duration.Value, cal);
             var lastTop = s.Tasks.FindLastIndex(t => t.Level == 0);
             if (kind != TaskKind.Section && lastTop >= 0 && s.Tasks[lastTop].IsSection)
                 OutlineOperations.AddChild(s, s.Tasks[lastTop].Id, item);
@@ -672,13 +683,9 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
             if (DurationParser.TryParse(m.Groups["dur"].Value, perWeek, out var d)) duration = d;
         }
         var kind = duration == 0 ? TaskKind.Milestone : TaskKind.Task;
-        var id = InsertRow(kind, name, asChildOfSelectedSection: true, topLevel: false);
+        // One edit (and one undo step), with the typed duration applied as the row is created.
+        var id = InsertRow(kind, name, asChildOfSelectedSection: true, topLevel: false, duration: duration is > 0 ? duration : null);
         if (id == Guid.Empty) return;
-        if (duration is > 0 and var dd)
-            Execute("Set duration", (p, s) =>
-            {
-                if (s.Find(id) is { } t) TaskEditor.SetDuration(t, dd, p.Calendar, DurationEditBehavior.AdjustFinish);
-            }, coalesceKey: null);
         // Keep adding at the same level: the new task becomes the insertion point.
         Select(id);
         ScrollIntoViewRequested?.Invoke(this, new RowRequest(id, "name"));
@@ -799,9 +806,10 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
         {
             Services.Clipboard.SetText(sb.ToString());
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             // The system clipboard can be locked by other apps; the internal clipboard still works.
+            Services.Diagnostics.Error("Copying to the system clipboard failed", ex);
         }
         Main.Notify(data.Tasks.Count == 1 ? "Copied 1 row." : $"Copied {data.Tasks.Count} rows.", MessageKind.Info);
     }
@@ -995,9 +1003,10 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
         get => Sheet.Chart.PixelsPerDay;
         set
         {
+            if (!double.IsFinite(value)) return;
             var v = Math.Clamp(value, ChartSettings.MinPixelsPerDay, ChartSettings.MaxPixelsPerDay);
             if (Math.Abs(v - Sheet.Chart.PixelsPerDay) < 1e-9) return;
-            Doc.ApplyViewChange(p => p.FindSheet(SheetId)!.Chart.PixelsPerDay = v);
+            Doc.ApplyViewChange(p => p.FindSheet(SheetId)!.Chart.PixelsPerDay = v, layoutOnly: true);
         }
     }
 
@@ -1009,14 +1018,14 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
         if (!double.IsFinite(width) || width < 20) return;
         var current = Sheet.Chart.Column(key).Width;
         if (Math.Abs(current - width) < 0.5) return;
-        Doc.ApplyViewChange(p => p.FindSheet(SheetId)!.Chart.Column(key).Width = Math.Round(width));
+        Doc.ApplyViewChange(p => p.FindSheet(SheetId)!.Chart.Column(key).Width = Math.Round(width), layoutOnly: true);
     }
 
     /// <summary>Remembers the width of the task table pane (view state).</summary>
     public void SetTableWidth(double width)
     {
         if (!double.IsFinite(width) || width < 100) return;
-        Doc.ApplyViewChange(p => p.FindSheet(SheetId)!.Chart.TableWidth = Math.Round(width));
+        Doc.ApplyViewChange(p => p.FindSheet(SheetId)!.Chart.TableWidth = Math.Round(width), layoutOnly: true);
     }
 
     public double TableWidth => Sheet.Chart.TableWidth;

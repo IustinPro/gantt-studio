@@ -97,12 +97,27 @@ public static class OutlineOperations
     /// Repairs any outline inconsistencies and removes invalid dependencies.
     /// Safe to call after every edit and after loading a file.
     /// </summary>
+    /// <summary>Earliest and latest dates the application works with; anything outside is clamped.</summary>
+    public static readonly DateOnly MinDate = new(1900, 1, 1);
+    public static readonly DateOnly MaxDate = new(2199, 12, 31);
+
+    private static DateOnly ClampDate(DateOnly d) => d < MinDate ? MinDate : d > MaxDate ? MaxDate : d;
+
     public static void Normalize(Sheet sheet)
     {
         var tasks = sheet.Tasks;
+        tasks.RemoveAll(t => t is null);
+        // Row ids must be unique (a damaged or hand-edited file could repeat one).
+        var seenIds = new HashSet<Guid>();
+        foreach (var t in tasks)
+            if (t.Id == Guid.Empty || !seenIds.Add(t.Id)) t.Id = Guid.NewGuid();
         for (var i = 0; i < tasks.Count; i++)
         {
             var t = tasks[i];
+            t.Start = ClampDate(t.Start);
+            t.Finish = ClampDate(t.Finish);
+            if (t.BaselineStart is { } bs) t.BaselineStart = ClampDate(bs);
+            if (t.BaselineFinish is { } bf) t.BaselineFinish = ClampDate(bf);
             var maxLevel = i == 0 ? 0 : tasks[i - 1].Level + 1;
             if (i > 0 && tasks[i - 1].IsMilestone) maxLevel = tasks[i - 1].Level; // milestones can't parent
             t.Level = Math.Clamp(t.Level, 0, maxLevel);
@@ -119,6 +134,7 @@ public static class OutlineOperations
         for (var i = 0; i < tasks.Count; i++) index[tasks[i].Id] = i;
         var seenPairs = new HashSet<(Guid, Guid)>();
         sheet.Dependencies.RemoveAll(d =>
+            d is null ||
             d.PredecessorId == d.SuccessorId ||
             !index.TryGetValue(d.PredecessorId, out var p) ||
             !index.TryGetValue(d.SuccessorId, out var s) ||

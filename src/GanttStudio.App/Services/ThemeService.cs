@@ -1,3 +1,4 @@
+using GanttStudio.App.Infrastructure;
 using System.Windows;
 using GanttStudio.Core.Settings;
 using GanttStudio.ViewModels.Services;
@@ -45,8 +46,9 @@ public sealed class ThemeService : IThemeService
             using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
             return key?.GetValue("AppsUseLightTheme") is int v && v == 0;
         }
-        catch
+        catch (Exception ex)
         {
+            Log.Error("Reading the Windows light/dark setting failed; using light", ex);
             return false;
         }
     }

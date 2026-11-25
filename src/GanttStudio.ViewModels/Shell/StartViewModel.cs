@@ -124,6 +124,7 @@ public sealed partial class StartViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ProjectFileException)
         {
+            _main.Services.Diagnostics.Error("Renaming a project file failed", ex);
             _main.Services.Dialogs.ShowMessage("Rename project", ex.Message, MessageKind.Error);
         }
     }
@@ -148,6 +149,7 @@ public sealed partial class StartViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ProjectFileException)
         {
+            _main.Services.Diagnostics.Error("Duplicating a project failed", ex);
             _main.Services.Dialogs.ShowMessage("Duplicate project", ex.Message, MessageKind.Error);
         }
     }

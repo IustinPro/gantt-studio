@@ -81,6 +81,8 @@ public static class ProjectFileStore
         try
         {
             WriteDatabase(project, temp);
+            // Check the new file before it replaces the old one, so a bad write can never cost the user their project.
+            Verify(temp, project);
             if (File.Exists(full))
                 File.Replace(temp, full, null, ignoreMetadataErrors: true);
             else
@@ -98,10 +100,26 @@ public static class ProjectFileStore
         {
             throw new ProjectFileException($"The project could not be written: {ex.Message}", ex);
         }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException or OverflowException)
+        {
+            throw new ProjectFileException("The project contains data that couldn't be written. Your previous file was kept.", ex);
+        }
         finally
         {
             TryDelete(temp);
         }
+    }
+
+    /// <summary>Re-opens a freshly written file and checks it is intact and complete.</summary>
+    private static void Verify(string path, Project project)
+    {
+        using var conn = new SqliteConnection(ConnectionString(path, SqliteOpenMode.ReadOnly));
+        conn.Open();
+        var check = Convert.ToString(Scalar(conn, "PRAGMA quick_check"), CultureInfo.InvariantCulture);
+        var expected = project.Sheets.Sum(s => s.Tasks.Count);
+        var written = Convert.ToInt32(Scalar(conn, "SELECT COUNT(*) FROM tasks"), CultureInfo.InvariantCulture);
+        if (!string.Equals(check, "ok", StringComparison.OrdinalIgnoreCase) || written != expected)
+            throw new ProjectFileException("The saved file didn't pass its integrity check, so your previous file was kept. Try saving again, or to another folder.");
     }
 
     private static void TryDelete(string path)
@@ -157,7 +175,9 @@ public static class ProjectFileStore
         for (var si = 0; si < project.Sheets.Count; si++)
         {
             var sheet = project.Sheets[si];
-            var chartJson = JsonSerializer.Serialize(sheet.Chart, JsonDefaults.Options);
+            var chartSettings = sheet.Chart.Clone();
+            chartSettings.Normalize(); // never write NaN/out-of-range view values
+            var chartJson = JsonSerializer.Serialize(chartSettings, JsonDefaults.Options);
             Insert(conn, tx, "INSERT INTO sheets VALUES ($id,$n,$o,$c)", ("$id", sheet.Id.ToString()), ("$n", sheet.Name), ("$o", si), ("$c", chartJson));
             for (var ti = 0; ti < sheet.Tasks.Count; ti++)
             {
@@ -170,7 +190,7 @@ public static class ProjectFileStore
                 tp["$name"].Value = t.Name ?? string.Empty;
                 tp["$start"].Value = D(t.Start);
                 tp["$finish"].Value = D(t.Finish);
-                tp["$progress"].Value = t.Progress;
+                tp["$progress"].Value = double.IsFinite(t.Progress) ? t.Progress : 0d; // SQLite can't store NaN
                 tp["$status"].Value = (int)t.Status;
                 tp["$priority"].Value = (int)t.Priority;
                 tp["$cat"].Value = (object?)t.CategoryId?.ToString() ?? DBNull.Value;

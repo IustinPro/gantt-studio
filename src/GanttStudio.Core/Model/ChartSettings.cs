@@ -118,7 +118,10 @@ public sealed class ChartSettings
     public List<ColumnSetting> Columns { get; set; } = CreateDefaultColumns();
 
     /// <summary>Width of the task table pane in the editor.</summary>
-    public double TableWidth { get; set; } = 560;
+    public double TableWidth { get; set; } = DefaultTableWidth;
+
+    /// <summary>Ends exactly after the Duration column with the default column widths.</summary>
+    public const double DefaultTableWidth = 534;
 
     public static List<ColumnSetting> CreateDefaultColumns() =>
         ColumnKeys.All.Select(k => new ColumnSetting
@@ -155,7 +158,7 @@ public sealed class ChartSettings
         foreach (var key in ColumnKeys.All) Column(key);
         Column(ColumnKeys.Name).Visible = true; // the name column can never be hidden
         foreach (var c in Columns) c.Width = double.IsFinite(c.Width) ? Math.Clamp(c.Width, 28, 800) : ColumnKeys.DefaultWidth(c.Key);
-        TableWidth = double.IsFinite(TableWidth) ? Math.Clamp(TableWidth, 120, 4000) : 560;
+        TableWidth = double.IsFinite(TableWidth) ? Math.Clamp(TableWidth, 120, 4000) : DefaultTableWidth;
         if (CustomPalette is { Count: 0 }) CustomPalette = null;
     }
 

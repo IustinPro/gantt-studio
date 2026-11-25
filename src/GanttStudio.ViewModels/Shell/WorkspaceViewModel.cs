@@ -76,11 +76,19 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IDisposable
     /// <summary>Shown after the project name in the title bar while there are unsaved changes.</summary>
     public string DirtyMarker => Document.IsDirty ? "  •" : string.Empty;
 
-    public string SavedStatus => Document.IsDirty ? "Unsaved changes"
+    public string SavedStatus => Document.FilePath is null ? "Not saved yet"
+        : Document.IsDirty ? "Unsaved changes"
         : Document.LastSavedUtc is { } t ? $"Saved {t.ToLocalTime():HH:mm}" : "Saved";
 
     private void OnDocumentChanged(object? sender, DocumentChangedEventArgs e)
     {
+        if (e.Kind == DocumentChangeKind.View && e.LayoutOnly)
+        {
+            // Zoom or a width changed: nothing to rebuild, just redraw.
+            ActiveSheet?.RefreshLayout();
+            OnPropertyChanged(nameof(SavedStatus));
+            return;
+        }
         if (e.Kind == DocumentChangeKind.Replaced)
         {
             SyncSheets();

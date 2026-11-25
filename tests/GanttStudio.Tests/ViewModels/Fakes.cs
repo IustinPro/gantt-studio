@@ -119,7 +119,7 @@ internal sealed class FakeTimers : ITimerFactory
 /// <summary>A fully wired MainViewModel with fakes and a temporary data folder.</summary>
 internal sealed class TestApp : IDisposable
 {
-    public string Folder { get; } = Path.Combine(Path.GetTempPath(), "gs-vm-" + Guid.NewGuid().ToString("N"));
+    public string Folder { get; }
     public FakeDialogs Dialogs { get; } = new();
     public FakeFiles Files { get; } = new();
     public FakeClipboard Clipboard { get; } = new();
@@ -129,9 +129,13 @@ internal sealed class TestApp : IDisposable
     public FixedClock Clock { get; } = new(new DateOnly(2026, 3, 2)); // a Monday
     public MainViewModel Main { get; }
     public AppDatabase Db { get; }
+    public MemoryDiagnostics Diagnostics { get; } = new();
 
-    public TestApp()
+    /// <param name="background">Where slow work runs (inline by default).</param>
+    /// <param name="dataFolder">Reuse another session's folder (to test recovery after a crash).</param>
+    public TestApp(IBackgroundRunner? background = null, string? dataFolder = null)
     {
+        Folder = dataFolder ?? Path.Combine(Path.GetTempPath(), "gs-vm-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Folder);
         Db = new AppDatabase(Path.Combine(Folder, "appdata"));
         Db.SaveSettings(new AppSettings { DefaultProjectLocation = Path.Combine(Folder, "projects"), AutosaveIntervalMinutes = 2 });
@@ -147,6 +151,8 @@ internal sealed class TestApp : IDisposable
             Timers = Timers,
             Database = Db,
             Clock = Clock,
+            Background = background ?? new InlineBackgroundRunner(),
+            Diagnostics = Diagnostics,
         });
         Main.Initialize();
     }

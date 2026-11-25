@@ -49,6 +49,9 @@ public sealed class AppDatabase
     public string Folder { get; }
     public string DatabasePath { get; }
     public string RecoveryFolder => Path.Combine(Folder, "Recovery");
+
+    /// <summary>Previous versions of projects, kept when a save overwrites a file.</summary>
+    public string BackupFolder => Path.Combine(Folder, "Backups");
     public string LogFolder => Path.Combine(Folder, "Logs");
 
     public static string DefaultFolder() =>

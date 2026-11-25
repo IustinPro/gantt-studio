@@ -22,5 +22,9 @@ public sealed class SystemClock : IClock
 public sealed class FixedClock(DateOnly today) : IClock
 {
     public DateOnly Today { get; set; } = today;
-    public DateTime UtcNow => Today.ToDateTime(new TimeOnly(12, 0), DateTimeKind.Utc);
+
+    /// <summary>Time of day added to noon, so tests can move time on (e.g. past the undo merge window).</summary>
+    public TimeSpan Offset { get; set; }
+
+    public DateTime UtcNow => Today.ToDateTime(new TimeOnly(12, 0), DateTimeKind.Utc) + Offset;
 }

@@ -16,10 +16,16 @@ public enum DocumentChangeKind
     Saved,
 }
 
-public sealed class DocumentChangedEventArgs(DocumentChangeKind kind, string? description) : EventArgs
+public sealed class DocumentChangedEventArgs(DocumentChangeKind kind, string? description, bool layoutOnly = false) : EventArgs
 {
     public DocumentChangeKind Kind { get; } = kind;
     public string? Description { get; } = description;
+
+    /// <summary>
+    /// A view change that affects only layout (zoom, column or table width): the rows, their
+    /// order and the analysis are unchanged, so the editor only needs to redraw.
+    /// </summary>
+    public bool LayoutOnly { get; } = layoutOnly;
 }
 
 /// <summary>
@@ -54,6 +60,9 @@ public sealed class ProjectDocument
     /// <summary>Incremented on every change (edit, undo, redo, view change).</summary>
     public long Version { get; private set; }
 
+    /// <summary>Incremented when the project's content changes (edit, undo, redo), not for view changes.</summary>
+    public long ContentVersion { get; private set; }
+
     /// <summary>True when there are edits that have not been saved.</summary>
     public bool IsDirty => _currentStateId != _savedStateId;
 
@@ -86,12 +95,14 @@ public sealed class ProjectDocument
         try
         {
             mutation(Project);
+            EnsureUniqueIds(Project);
             ScheduleEngine.RecalculateAll(Project);
         }
         catch
         {
             Project = snapshot;
             Version++;
+            ContentVersion++;
             _analysisCache.Clear();
             Changed?.Invoke(this, new DocumentChangedEventArgs(DocumentChangeKind.Replaced, null));
             throw;
@@ -102,19 +113,40 @@ public sealed class ProjectDocument
         Project.ModifiedUtc = now;
         _currentStateId = NextStateId();
         Version++;
+        ContentVersion++;
         Changed?.Invoke(this, new DocumentChangedEventArgs(DocumentChangeKind.Edit, description));
+    }
+
+    /// <summary>
+    /// Row ids must be unique across the project (the file format enforces it, so a duplicate
+    /// would make every later save fail). Repairs any duplicate an edit may have introduced.
+    /// </summary>
+    internal static int EnsureUniqueIds(Project project)
+    {
+        var seen = new HashSet<Guid>();
+        var repaired = 0;
+        foreach (var sheet in project.Sheets)
+            foreach (var t in sheet.Tasks)
+                if (!seen.Add(t.Id))
+                {
+                    t.Id = Guid.NewGuid();
+                    seen.Add(t.Id);
+                    repaired++;
+                }
+        return repaired;
     }
 
     /// <summary>
     /// Applies a non-undoable view change (zoom, collapsed state, column widths). These are
     /// saved with the project but do not mark it as having unsaved edits.
     /// </summary>
-    public void ApplyViewChange(Action<Project> change)
+    /// <param name="layoutOnly">True when only sizes or zoom change (rows and their order stay the same).</param>
+    public void ApplyViewChange(Action<Project> change, bool layoutOnly = false)
     {
         change(Project);
         HasUnsavedViewChanges = true;
         Version++;
-        Changed?.Invoke(this, new DocumentChangedEventArgs(DocumentChangeKind.View, null));
+        Changed?.Invoke(this, new DocumentChangedEventArgs(DocumentChangeKind.View, null, layoutOnly));
     }
 
     public bool Undo()
@@ -159,14 +191,27 @@ public sealed class ProjectDocument
         LastRestoredSheetId = activeSheetId;
         _analysisCache.Clear();
         Version++;
+        ContentVersion++;
     }
 
-    /// <summary>Called by the persistence layer after a successful save.</summary>
-    public void MarkSaved(string filePath)
+    /// <summary>Identifies the state captured for a save (see <see cref="CaptureForSave"/>).</summary>
+    public readonly record struct SavePoint(long StateId, long Version);
+
+    /// <summary>
+    /// Takes a copy of the project to write in the background, plus the state it represents.
+    /// Edits made while the copy is being written leave the document marked as unsaved.
+    /// </summary>
+    public (Project Snapshot, SavePoint Point) CaptureForSave() => (Project.Clone(), new SavePoint(_currentStateId, Version));
+
+    /// <summary>Called by the persistence layer after a successful save of the current state.</summary>
+    public void MarkSaved(string filePath) => MarkSaved(filePath, new SavePoint(_currentStateId, Version));
+
+    /// <summary>Called after a snapshot taken with <see cref="CaptureForSave"/> was written successfully.</summary>
+    public void MarkSaved(string filePath, SavePoint point)
     {
         FilePath = filePath;
-        _savedStateId = _currentStateId;
-        HasUnsavedViewChanges = false;
+        _savedStateId = point.StateId;
+        if (point.Version == Version) HasUnsavedViewChanges = false;
         LastSavedUtc = _clock.UtcNow;
         Changed?.Invoke(this, new DocumentChangedEventArgs(DocumentChangeKind.Saved, null));
     }
@@ -176,17 +221,21 @@ public sealed class ProjectDocument
     {
         _currentStateId = NextStateId();
         Version++;
+        ContentVersion++;
         Changed?.Invoke(this, new DocumentChangedEventArgs(DocumentChangeKind.Edit, null));
     }
 
-    /// <summary>Analysis for a sheet, cached per document version and day.</summary>
+    /// <summary>
+    /// Analysis for a sheet, cached per content version and day. View changes (zoom, collapsing
+    /// sections, column widths) don't affect the analysis, so they reuse the cached result.
+    /// </summary>
     public SheetAnalysis GetAnalysis(Sheet sheet)
     {
         var today = _clock.Today;
-        if (_analysisCache.TryGetValue(sheet.Id, out var cached) && cached.Version == Version && cached.Today == today)
+        if (_analysisCache.TryGetValue(sheet.Id, out var cached) && cached.Version == ContentVersion && cached.Today == today)
             return cached.Analysis;
         var analysis = SheetAnalyzer.Analyze(Project, sheet, today);
-        _analysisCache[sheet.Id] = (Version, today, analysis);
+        _analysisCache[sheet.Id] = (ContentVersion, today, analysis);
         return analysis;
     }
 

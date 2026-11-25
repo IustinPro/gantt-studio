@@ -72,6 +72,8 @@ public partial class App : Application
             Printer = new WpfPrintService(),
             Timers = new WpfTimerFactory(),
             Database = db,
+            Background = new ThreadPoolRunner(),
+            Diagnostics = new LogDiagnostics(),
         };
         _main = new MainViewModel(services);
         var window = new MainWindow(_main);
@@ -92,6 +94,8 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        // Let a save or recovery copy that is being written finish before the process ends.
+        _main?.WaitForPendingWrites(TimeSpan.FromSeconds(10));
         _main?.Dispose();
         Log.Info("Exit");
         base.OnExit(e);
@@ -116,9 +120,13 @@ public partial class App : Application
         }
         try
         {
-            new MessageDialog("Something went wrong",
-                $"An unexpected error occurred: {e.Exception.Message}\n\nYour work is safe — a recovery copy has been saved. Details were written to the log file.",
-                MessageKind.Error, [new MessageDialog.ButtonSpec("OK", "Btn.Primary", true, true)]).ShowModal(MainWindow);
+            var dialog = new MessageDialog("Something went wrong",
+                "An unexpected problem interrupted what you were doing. Your work is safe: a recovery copy has been saved.\n\n" +
+                "If it keeps happening, the log file describes what went wrong.",
+                MessageKind.Error,
+                [new MessageDialog.ButtonSpec("Open log folder", "Btn.Secondary"), new MessageDialog.ButtonSpec("OK", "Btn.Primary", true, true)]);
+            dialog.ShowModal(MainWindow);
+            if (dialog.Result == 0 && Log.Folder is { } folder) _main?.Services.Shell.OpenWithDefaultApp(folder);
         }
         catch (Exception ex)
         {
