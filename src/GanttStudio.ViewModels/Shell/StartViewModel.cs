@@ -28,6 +28,21 @@ public sealed partial class StartViewModel : ObservableObject
     public string AppName => AppInfo.Name;
     public string Version => AppInfo.Version;
 
+    /// <summary>The "new to Gantt charts?" card: shown until the first-chart tutorial is finished or the card is closed.</summary>
+    public bool ShowTutorialCard => !_main.Settings.TutorialCardDismissed && !_main.Settings.HasCompletedTutorial(Tutorial.TutorialLibrary.FirstChart);
+
+    internal void RaiseTutorialState() => OnPropertyChanged(nameof(ShowTutorialCard));
+
+    [RelayCommand]
+    private void StartTutorial() => _main.Tutorial.Start(Tutorial.TutorialLibrary.FirstChart);
+
+    [RelayCommand]
+    private void DismissTutorialCard()
+    {
+        _main.ApplySettings(_main.Settings with { TutorialCardDismissed = true }, quiet: true);
+        RaiseTutorialState();
+    }
+
     public void Refresh()
     {
         Recent.Clear();

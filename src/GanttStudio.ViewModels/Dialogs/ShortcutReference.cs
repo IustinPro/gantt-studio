@@ -44,14 +44,47 @@ public static class ShortcutReference
     ];
 }
 
-public sealed class AboutViewModel : DialogViewModel
+/// <summary>A piece of software Gantt Studio is built with, shown in the credits.</summary>
+public sealed record CreditItem(string Name, string Detail, string Licence, string Url);
+
+public sealed partial class AboutViewModel : DialogViewModel
 {
+    public const string RepositoryUrl = "https://github.com/IustinPro/gantt-studio";
+    public const string LicenceUrl = RepositoryUrl + "/blob/main/LICENSE";
+    public const string NoticesUrl = RepositoryUrl + "/blob/main/THIRD-PARTY-NOTICES.md";
+
+    private readonly Services.IShellService? _shell;
+
+    public AboutViewModel(Services.IShellService? shell = null) => _shell = shell;
+
     public override string Title => $"About {Core.AppInfo.Name}";
     public string AppName => Core.AppInfo.Name;
     public string Version => $"Version {Core.AppInfo.Version}";
-    public string Description => "Plan projects as clear, well-structured Gantt charts — then export them as polished documents.";
+    public string Description => "Create and customise Gantt charts, and export them as PDF, images or spreadsheets.";
+    public string Copyright => "Copyright © 2026 the Gantt Studio contributors. Released under the MIT licence.";
+    public string RepositoryText => RepositoryUrl.Replace("https://", string.Empty, StringComparison.Ordinal);
     public IReadOnlyList<Shortcut> Shortcuts => ShortcutReference.All;
     public string DataFolder { get; init; } = string.Empty;
+
+    /// <summary>Third-party software included in the application, with their licences.</summary>
+    public IReadOnlyList<CreditItem> Credits { get; } =
+    [
+        new(".NET and WPF", "Runtime and user-interface framework, by Microsoft and the .NET Foundation", "MIT", "https://github.com/dotnet/wpf"),
+        new("SkiaSharp", "2D drawing for the chart and exports, by Microsoft", "MIT", "https://github.com/mono/SkiaSharp"),
+        new("Skia", "Graphics engine used by SkiaSharp, by Google", "BSD 3-Clause", "https://skia.org"),
+        new("CommunityToolkit.Mvvm", "Application structure helpers, by the .NET Foundation", "MIT", "https://github.com/CommunityToolkit/dotnet"),
+        new("Microsoft.Data.Sqlite", "Project file storage, by the .NET Foundation", "MIT", "https://github.com/dotnet/efcore"),
+        new("SQLitePCLRaw", "SQLite bindings for .NET, by Eric Sink", "Apache 2.0", "https://github.com/ericsink/SQLitePCL.raw"),
+        new("SQLite", "The database engine inside every .gantt file", "Public domain", "https://sqlite.org"),
+        new("Segoe Fluent Icons", "Interface icons, provided by Windows (not included in the app)", "Windows font", "https://learn.microsoft.com/windows/apps/design/style/segoe-fluent-icons-font"),
+    ];
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void OpenLink(string? url)
+    {
+        if (!string.IsNullOrEmpty(url) && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)
+            _shell?.OpenWithDefaultApp(url);
+    }
 }
 
 public sealed class ShortcutsViewModel : DialogViewModel

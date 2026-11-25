@@ -1,0 +1,101 @@
+<UserControl x:Class="GanttStudio.App.Views.TutorialOverlay"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <!-- DataContext: TutorialViewModel. The dimming and the highlight ring never take clicks,
+         so the whole window stays usable; only the step card is interactive. -->
+    <Canvas x:Name="Surface" ClipToBounds="True">
+        <Path x:Name="Dim" Fill="{DynamicResource Bg.Overlay}" Opacity="0.5" IsHitTestVisible="False" />
+
+        <Border x:Name="Ring" BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="8" IsHitTestVisible="False" Visibility="Collapsed">
+            <Border.Triggers>
+                <EventTrigger RoutedEvent="Loaded">
+                    <BeginStoryboard>
+                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.45" Duration="0:0:0.9" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Border.Triggers>
+        </Border>
+
+        <Border x:Name="Card" Width="344" Background="{DynamicResource Bg.Popup}" BorderBrush="{DynamicResource Border.Strong}" BorderThickness="1" CornerRadius="10"
+                Padding="18,14,18,14" KeyboardNavigation.TabNavigation="Cycle">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.18" Color="Black" />
+            </Border.Effect>
+            <Grid>
+                <!-- ============================================================ a step -->
+                <StackPanel Visibility="{Binding IsComplete, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                    <Grid>
+                        <TextBlock Style="{StaticResource Text.Caption}" VerticalAlignment="Center">
+                            <Run Text="{Binding Title, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding StepLabel, Mode=OneWay}" />
+                        </TextBlock>
+                        <Button Style="{StaticResource Btn.IconSmall}" Content="{StaticResource Icon.Cancel}" FontSize="9" HorizontalAlignment="Right" Margin="0,-4,-8,0"
+                                Command="{Binding CloseCommand}" ToolTip="Leave the tutorial. You can start it again from Help." />
+                    </Grid>
+                    <ProgressBar Style="{StaticResource ProgressBar.Thin}" Height="3" Margin="0,8,0,12" Value="{Binding Progress, Mode=OneWay}" Maximum="100" />
+                    <TextBlock Text="{Binding Step.Title}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Step.Body}" Margin="0,6,0,0" TextWrapping="Wrap" LineHeight="19" Foreground="{DynamicResource Text.Secondary}" />
+
+                    <!-- waiting for the user / done -->
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding IsWaiting, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Lightbulb}" FontSize="12" Foreground="{DynamicResource Accent.Text}" VerticalAlignment="Center" />
+                        <TextBlock Text="Try it in the highlighted area, or press Next to skip." FontSize="12" Margin="8,0,0,0" Foreground="{DynamicResource Accent.Text}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding StepIsDone}" Value="True" />
+                                            <Condition Binding="{Binding Step.IsAction}" Value="True" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Check}" FontSize="12" Foreground="{DynamicResource Success}" VerticalAlignment="Center" />
+                        <TextBlock Text="Done" FontSize="12" Margin="8,0,0,0" Foreground="{DynamicResource Success}" />
+                    </StackPanel>
+
+                    <Grid Margin="0,16,0,0">
+                        <Button Content="Back" Command="{Binding BackCommand}" Height="30" MinWidth="64" HorizontalAlignment="Left"
+                                Visibility="{Binding IsFirst, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource Btn.Link}" Content="{Binding Step.DoItForMeText}" Command="{Binding DoItForMeCommand}" Margin="0,0,14,0" FontSize="12.5"
+                                    Visibility="{Binding CanDoItForMe, Converter={StaticResource BoolToVis}}" ToolTip="Let the application do this step" />
+                            <Button Style="{StaticResource Btn.Primary}" Content="{Binding NextText}" Command="{Binding NextCommand}" Height="30" MinWidth="76" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <!-- ============================================================ finished -->
+                <StackPanel Visibility="{Binding IsComplete, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource Success.Soft}">
+                            <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Check}" FontSize="12" Foreground="{DynamicResource Success}" />
+                        </Border>
+                        <TextBlock Text="Tutorial finished" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" LineHeight="19" Foreground="{DynamicResource Text.Secondary}"
+                               Text="You can carry on editing. Other tutorials are in Help." />
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" LineHeight="19" Foreground="{DynamicResource Text.Secondary}"
+                               Visibility="{Binding CanDeleteCreatedProject, Converter={StaticResource BoolToVis}}"
+                               Text="Keep the project you made, or delete it if it was only for practice." />
+                    <Grid Margin="0,16,0,0">
+                        <Button Style="{StaticResource Btn.Link}" Content="Restart" Command="{Binding RestartCommand}" HorizontalAlignment="Left" FontSize="12.5" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Delete project" Command="{Binding DeleteCreatedProjectCommand}" Height="30" Margin="0,0,8,0"
+                                    Visibility="{Binding CanDeleteCreatedProject, Converter={StaticResource BoolToVis}}" />
+                            <Button Style="{StaticResource Btn.Primary}" Content="Keep editing" Command="{Binding KeepProjectCommand}" Height="30" MinWidth="96" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Canvas>
+</UserControl>

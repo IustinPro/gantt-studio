@@ -44,8 +44,8 @@ jobs:
         run: |
           $tag = if ('${{ github.event_name }}' -eq 'workflow_dispatch') { '${{ inputs.tag }}' } else { '${{ github.ref_name }}' }
           $zip = "artifacts/GanttStudio-$tag-win-x64.zip"
-          Copy-Item README.md artifacts/publish/README.md
-          Compress-Archive -Path artifacts/publish/GanttStudio.exe, artifacts/publish/README.md -DestinationPath $zip
+          Copy-Item README.md, LICENSE, THIRD-PARTY-NOTICES.md artifacts/publish/
+          Compress-Archive -Path artifacts/publish/GanttStudio.exe, artifacts/publish/README.md, artifacts/publish/LICENSE, artifacts/publish/THIRD-PARTY-NOTICES.md -DestinationPath $zip
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "zip=$zip" >> $env:GITHUB_OUTPUT
 

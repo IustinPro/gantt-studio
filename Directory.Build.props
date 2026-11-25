@@ -11,7 +11,7 @@
     <Version>1.0.0</Version>
     <Company>Gantt Studio</Company>
     <Product>$(ProductDisplayName)</Product>
-    <Copyright>Copyright © 2026</Copyright>
+    <Copyright>Copyright © 2026 the Gantt Studio contributors</Copyright>
 
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>

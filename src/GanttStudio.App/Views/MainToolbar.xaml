@@ -5,7 +5,7 @@
     <!-- The application's single command toolbar. DataContext: MainViewModel.
          Groups: file · edit · insert · structure · view · search · output · format/settings/help.
          Labels hide on narrow windows (c:Ui.IsCompact), leaving icons with tooltips. -->
-    <Border x:Name="Root" Height="44" Background="{DynamicResource Bg.Chrome}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="0,0,0,1">
+    <Border x:Name="Root" Height="44" c:TutorialTarget.Key="Toolbar" Background="{DynamicResource Bg.Chrome}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="0,0,0,1">
         <Grid Margin="8,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -107,7 +107,8 @@
                     <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.ZoomIn}" Command="{Binding ZoomInCommand}" ToolTip="Zoom in (Ctrl+Plus, or Ctrl + mouse wheel)" />
                     <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Fit}" Command="{Binding FitToProjectCommand}" ToolTip="Fit the whole project in view (Ctrl+0)" />
                     <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Today}" Command="{Binding GoToTodayCommand}" ToolTip="Go to today (Ctrl+T)" />
-                    <Button x:Name="ViewButton" Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.View}" Click="ViewButton_Click" ToolTip="Show or hide chart elements">
+                    <Button x:Name="ViewButton" Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.View}" Click="ViewButton_Click" ToolTip="Show or hide chart elements"
+                            c:TutorialTarget.Key="ViewOptions">
                         <Button.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="Critical path" IsCheckable="True" IsChecked="{Binding Format.ShowCriticalPath}" />
@@ -181,7 +182,7 @@
                             <TextBlock Style="{StaticResource ToolbarLabel}" Text="Export" />
                         </StackPanel>
                     </Button>
-                    <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Print}" Command="{Binding PrintPreviewCommand}" ToolTip="Print (Ctrl+P)" />
+                    <Button Style="{StaticResource Btn.Icon}" Content="{StaticResource Icon.Print}" Command="{Binding PrintPreviewCommand}" ToolTip="Print (Ctrl+P)" c:TutorialTarget.Key="Print" />
                     <Border Style="{StaticResource ToolbarSeparator}" />
                     <ToggleButton Style="{StaticResource Toggle.Icon}" Content="{StaticResource Icon.Palette}" c:TutorialTarget.Key="FormatButton"
                                   IsChecked="{Binding IsFormatPanelOpen}" ToolTip="Chart appearance: theme, colours, fonts and sizes" />

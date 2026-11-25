@@ -138,7 +138,8 @@ internal sealed class TestApp : IDisposable
         Folder = dataFolder ?? Path.Combine(Path.GetTempPath(), "gs-vm-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Folder);
         Db = new AppDatabase(Path.Combine(Folder, "appdata"));
-        Db.SaveSettings(new AppSettings { DefaultProjectLocation = Path.Combine(Folder, "projects"), AutosaveIntervalMinutes = 2 });
+        if (dataFolder is null) // a reused folder keeps the settings of the earlier session
+            Db.SaveSettings(new AppSettings { DefaultProjectLocation = Path.Combine(Folder, "projects"), AutosaveIntervalMinutes = 2 });
         Main = new MainViewModel(new AppServices
         {
             Dialogs = Dialogs,

@@ -19,40 +19,69 @@
                 </StackPanel>
             </StackPanel>
 
-            <!-- Recovery banner -->
-            <Border Grid.Row="1" Margin="0,28,0,0" Padding="18,14" CornerRadius="8" Background="{DynamicResource Warning.Soft}"
-                    BorderBrush="{DynamicResource Border.Default}" BorderThickness="1"
-                    Visibility="{Binding HasRecoveries, Converter={StaticResource BoolToVis}}">
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.History}" Foreground="{DynamicResource Warning}" FontSize="16" />
-                        <TextBlock Text="Unsaved work was recovered from a previous session" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
+            <StackPanel Grid.Row="1">
+                <!-- Recovery banner -->
+                <Border Margin="0,28,0,0" Padding="18,14" CornerRadius="8" Background="{DynamicResource Warning.Soft}"
+                        BorderBrush="{DynamicResource Border.Default}" BorderThickness="1"
+                        Visibility="{Binding HasRecoveries, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.History}" Foreground="{DynamicResource Warning}" FontSize="16" />
+                            <TextBlock Text="Unsaved work was recovered from a previous session" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Recoveries}" Margin="26,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                            <TextBlock Style="{StaticResource Text.Caption}">
+                                                <Run Text="Autosaved" /> <Run Text="{Binding SavedText, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Discard" Margin="0,0,8,0"
+                                                Command="{Binding DataContext.DiscardRecoveryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        <Button Grid.Column="2" Content="Restore" Style="{StaticResource Btn.Primary}"
+                                                Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
-                    <ItemsControl ItemsSource="{Binding Recoveries}" Margin="26,8,0,0">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Margin="0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                        <TextBlock Style="{StaticResource Text.Caption}">
-                                            <Run Text="Autosaved" /> <Run Text="{Binding SavedText, Mode=OneWay}" />
-                                        </TextBlock>
-                                    </StackPanel>
-                                    <Button Grid.Column="1" Content="Discard" Margin="0,0,8,0"
-                                            Command="{Binding DataContext.DiscardRecoveryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                    <Button Grid.Column="2" Content="Restore" Style="{StaticResource Btn.Primary}"
-                                            Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
+                </Border>
+
+                <!-- New to Gantt charts? (until the first-chart tutorial is done or the card is closed) -->
+                <Border Margin="0,28,0,0" Padding="18,14" CornerRadius="8" Background="{DynamicResource Accent.Soft}"
+                        Visibility="{Binding ShowTutorialCard, Converter={StaticResource BoolToVis}}" VerticalAlignment="Top">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Learn}" FontSize="20" Foreground="{DynamicResource Accent.Text}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Margin="14,0,16,0" VerticalAlignment="Center">
+                            <TextBlock Text="New to Gantt charts?" FontWeight="SemiBold" />
+                            <TextBlock Text="Build your first chart step by step in the real application. It takes about five minutes."
+                                       Style="{StaticResource Text.Subtle}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{StaticResource Btn.Primary}" Command="{Binding StartTutorialCommand}" VerticalAlignment="Center" Padding="14,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Play}" FontSize="11" />
+                                <TextBlock Text="Start the tutorial" Margin="8,0,0,0" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="3" Style="{StaticResource Btn.IconSmall}" Content="{StaticResource Icon.Cancel}" FontSize="9" Margin="10,0,-6,0" VerticalAlignment="Center"
+                                Command="{Binding DismissTutorialCardCommand}" ToolTip="Hide this. The tutorials stay available from Help." />
+                    </Grid>
+                </Border>
+            </StackPanel>
 
             <Grid Grid.Row="2" Margin="0,30,0,0">
                 <Grid.ColumnDefinitions>
@@ -82,7 +111,14 @@
                             Command="{Binding DataContext.OpenSampleCommand, RelativeSource={RelativeSource AncestorType=Window}}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.View}" />
-                            <TextBlock Text="Explore a sample project" Margin="10,0,0,0" />
+                            <TextBlock Text="Open the example project" Margin="10,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <Button Height="40" HorizontalContentAlignment="Left" Padding="14,0" Margin="0,8,0,0"
+                            Command="{Binding DataContext.ShowLearnCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Learn}" />
+                            <TextBlock Text="Tutorials" Margin="10,0,0,0" />
                         </StackPanel>
                     </Button>
 

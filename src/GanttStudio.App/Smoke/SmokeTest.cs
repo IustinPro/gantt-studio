@@ -310,7 +310,8 @@ internal static class SmokeTest
             find.FindCommand.Execute(null);
             await ShowDialog(window, find, "26-dialog-find-replace");
             await ShowDialog(window, new RenameProjectViewModel("Production line refit", null), "27-dialog-rename");
-            await ShowDialog(window, new AboutViewModel { DataFolder = main.Services.Database.Folder }, "28-dialog-about");
+            await ShowDialog(window, new AboutViewModel(main.Services.Shell) { DataFolder = main.Services.Database.Folder }, "28-dialog-about");
+            await ShowDialog(window, new LearnViewModel(main), "28-dialog-learn");
             await ShowDialog(window, new ShortcutsViewModel(), "29-dialog-shortcuts");
             var msg = new MessageDialog("Unsaved changes", "Do you want to save the changes to “Production line refit”?", MessageKind.Info,
                 [new("Don't save", "Btn.Secondary"), new("Cancel", "Btn.Secondary", IsCancel: true), new("Save", "Btn.Primary", IsDefault: true)]) { Owner = window };
@@ -346,6 +347,93 @@ internal static class SmokeTest
             await Idle(700);
             if (main.Workspace?.ActiveSheet?.Sheet.Tasks.Count != count) throw new InvalidOperationException("Reopened project differs.");
             Shot(Root(window), "40-reopened");
+        });
+
+        await Step("first-chart tutorial", async () =>
+        {
+            main.CloseWorkspace(force: true);
+            await Idle(300);
+            var t = main.Tutorial;
+            t.Start(GanttStudio.ViewModels.Tutorial.TutorialLibrary.FirstChart);
+            await Idle(600);
+            Shot(Root(window), "50-tutorial-welcome");
+            t.Next();
+            await Idle(600);
+            Shot(Root(window), "51-tutorial-new-project");
+            var shots = new Dictionary<string, string>
+            {
+                ["AddSection"] = "52-tutorial-section",
+                ["QuickAdd"] = "53-tutorial-quick-add",
+                ["InspectorSchedule"] = "54-tutorial-dates",
+                ["FormatThemes"] = "55-tutorial-theme",
+                ["Export"] = "56-tutorial-export",
+            };
+            for (var guard = 0; !t.IsComplete && guard < 40; guard++)
+            {
+                if (t.Step?.Target is { } key && shots.Remove(key, out var shot))
+                {
+                    await Idle(500);
+                    Shot(Root(window), shot);
+                }
+                if (t.Step?.Target == "Export")
+                {
+                    // The Export dialog isn't interactive here: export directly, as the dialog would.
+                    var job = ExportJob.For(main.Workspace!.Document.Project.Clone(), null, new ExportOptions { Format = ExportFormat.Png }, main.Services.Clock.Today, id => main.FindTheme(id));
+                    if (!await main.ExportInBackgroundAsync(job, Path.Combine(_dir, "tutorial-chart.png"))) throw new InvalidOperationException("Tutorial export failed.");
+                    await Idle(300);
+                    continue;
+                }
+                var index = t.StepIndex;
+                if (t.CanDoItForMe)
+                {
+                    t.DoItForMe();
+                    await Idle(250);
+                    if (t.StepIndex != index) continue;
+                    if (t.IsWaiting) throw new InvalidOperationException($"Tutorial step '{t.Step?.Title}' was not completed by 'Do it for me'.");
+                }
+                t.Next();
+                await Idle(250);
+            }
+            if (!t.IsComplete) throw new InvalidOperationException("The tutorial did not finish.");
+            await Idle(500);
+            Shot(Root(window), "57-tutorial-done");
+            var created = main.Workspace?.FilePath ?? throw new InvalidOperationException("The tutorial project is not open.");
+            if (main.Workspace!.Document.Project.Sheets[0].Tasks.Count(x => !x.IsSection) < 4) throw new InvalidOperationException("The tutorial chart is incomplete.");
+            t.DeleteCreatedProjectCommand.Execute(null);
+            await Idle(400);
+            if (File.Exists(created)) throw new InvalidOperationException("The tutorial project was not deleted.");
+            if (t.IsActive) throw new InvalidOperationException("The tutorial did not close.");
+
+            // A tour over the example project.
+            t.Start(GanttStudio.ViewModels.Tutorial.TutorialLibrary.GettingStarted);
+            t.Next();
+            await Idle(600);
+            Shot(Root(window), "58-tour-toolbar");
+            t.Next();
+            t.Next();
+            await Idle(600);
+            Shot(Root(window), "59-tour-table");
+            t.Close();
+        });
+
+        await Step("window sizes", async () =>
+        {
+            main.OpenSample();
+            await Idle(400);
+            var state = window.WindowState;
+            window.WindowState = WindowState.Normal;
+            foreach (var (w, h) in new[] { (1366, 768), (1024, 700) })
+            {
+                window.Width = w;
+                window.Height = h;
+                window.Left = 0;
+                window.Top = 0;
+                await Idle(700);
+                Shot(Root(window), $"60-size-{w}x{h}");
+                CheckNoDeadButtons(window, $"a {w}x{h} window");
+            }
+            window.WindowState = state;
+            await Idle(400);
         });
 
         await Step("large project performance", async () =>

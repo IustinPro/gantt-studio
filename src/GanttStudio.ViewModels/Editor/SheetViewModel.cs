@@ -75,6 +75,9 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
 
     public bool IsEmpty => Sheet.Tasks.Count == 0;
 
+    /// <summary>Number of dependency links on this sheet.</summary>
+    public int LinkCount => Sheet.Dependencies.Count;
+
     /// <summary>Row counts for the status bar, e.g. "14 tasks · 2 milestones".</summary>
     public string CountsText
     {

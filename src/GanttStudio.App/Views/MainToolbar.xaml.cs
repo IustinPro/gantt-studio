@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using GanttStudio.App.Controls;
-using GanttStudio.Core;
 using GanttStudio.ViewModels.Shell;
 
 namespace GanttStudio.App.Views;
@@ -77,10 +76,14 @@ public partial class MainToolbar : UserControl
     {
         if (Vm is not { } vm) return;
         var menu = NewMenu(HelpButton);
+        menu.Items.Add(new MenuItem { Header = "Tutorials…", Command = vm.ShowLearnCommand, Icon = MenuIcon("Icon.Learn") });
+        menu.Items.Add(new MenuItem { Header = "Create your first Gantt chart", Command = vm.StartFirstChartTutorialCommand, Icon = MenuIcon("Icon.Play"),
+            ToolTip = "A step-by-step walkthrough in the real application" });
+        menu.Items.Add(new Separator());
         menu.Items.Add(new MenuItem { Header = "Keyboard shortcuts", InputGestureText = "F1", Command = vm.ShowShortcutsCommand, Icon = MenuIcon("Icon.Keyboard") });
         menu.Items.Add(new MenuItem { Header = "Open the example project", Command = vm.OpenSampleCommand, Icon = MenuIcon("Icon.View") });
         menu.Items.Add(new Separator());
-        menu.Items.Add(new MenuItem { Header = $"About {AppInfo.Name}", Command = vm.ShowAboutCommand, Icon = MenuIcon("Icon.Info") });
+        menu.Items.Add(new MenuItem { Header = $"About and credits", Command = vm.ShowAboutCommand, Icon = MenuIcon("Icon.Info") });
         menu.IsOpen = true;
     }
 

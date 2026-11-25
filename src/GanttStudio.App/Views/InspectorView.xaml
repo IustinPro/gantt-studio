@@ -341,7 +341,7 @@
                 <StackPanel Margin="18,8,18,24" DataContext="{Binding Format}">
                     <TextBlock Text="THEME" Style="{StaticResource Group}" Margin="0,12,0,10" />
                     <ListBox ItemsSource="{Binding Themes}" SelectedValuePath="Id" SelectedValue="{Binding ThemeId}" Style="{StaticResource ListBox.Plain}"
-                             ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled" c:TutorialTarget.Key="FormatThemes">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <UniformGrid Columns="2" />

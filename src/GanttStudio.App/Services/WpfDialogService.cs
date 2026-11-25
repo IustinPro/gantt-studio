@@ -70,6 +70,7 @@ public sealed class WpfDialogService : IDialogService
         FindReplaceViewModel => new FindReplaceDialog(),
         RenameProjectViewModel => new RenameProjectDialog(),
         AboutViewModel => new AboutDialog(),
+        LearnViewModel => new LearnDialog(),
         ShortcutsViewModel => new ShortcutsDialog(),
         _ => null,
     };

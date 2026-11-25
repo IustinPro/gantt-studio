@@ -41,7 +41,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _backups = new BackupStore(services.Database.BackupFolder);
         Notifications = new NotificationCenter(services.Timers);
         Start = new StartViewModel(this);
+        Tutorial = new Tutorial.TutorialViewModel(this);
     }
+
+    /// <summary>The guided tutorial shown over the window.</summary>
+    public Tutorial.TutorialViewModel Tutorial { get; }
 
     public AppServices Services { get; }
     public AppSettings Settings { get; private set; } = new();
@@ -168,6 +172,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        Tutorial.Dispose();
         _autosaveTimer?.Dispose();
         Workspace?.Dispose();
     }
@@ -397,9 +402,80 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var doc = new ProjectDocument(project, vm.FilePath, Services.Clock);
         doc.MarkSaved(vm.FilePath);
         OpenWorkspace(doc);
+        OnProjectCreated(vm.FilePath);
         if (vm.SelectedTemplate.Kind == ProjectTemplateKind.Blank)
             Notify("Start by adding a section, then add tasks underneath it.", MessageKind.Info);
     }
+
+    /// <summary>Number of projects created with New in this session (the tutorial watches it).</summary>
+    public int ProjectsCreated { get; private set; }
+
+    private void OnProjectCreated(string path)
+    {
+        ProjectsCreated++;
+        // A project made while the first-chart tutorial asks for one is the tutorial's project:
+        // it is the only file the tutorial will ever offer to delete.
+        if (Tutorial.IsActive) Tutorial.NoteCreatedProject(path);
+    }
+
+    /// <summary>
+    /// Creates and opens a new blank project without asking questions (the tutorial's
+    /// "Create it for me"). It goes in the default projects folder under a name that is not taken.
+    /// </summary>
+    public string? CreateProjectForTutorial(string name)
+    {
+        if (!EnsureCanCloseWorkspace()) return null;
+        var folder = Settings.EffectiveProjectLocation;
+        var path = Path.Combine(folder, NewProjectViewModel.SafeFileName(name) + AppInfo.ProjectFileExtension);
+        for (var n = 2; File.Exists(path); n++)
+            path = Path.Combine(folder, $"{NewProjectViewModel.SafeFileName(name)} ({n}){AppInfo.ProjectFileExtension}");
+        var project = ProjectTemplates.Create(ProjectTemplateKind.Blank, Path.GetFileNameWithoutExtension(path), Services.Clock.Today);
+        ApplyNewProjectDefaults(project);
+        try
+        {
+            ProjectFileStore.Save(project, path);
+        }
+        catch (ProjectFileException ex)
+        {
+            Services.Diagnostics.Error($"Creating the tutorial project {path} failed", ex);
+            Services.Dialogs.ShowMessage("Couldn't create the project", ex.Message, MessageKind.Error);
+            return null;
+        }
+        var doc = new ProjectDocument(project, path, Services.Clock);
+        doc.MarkSaved(path);
+        OpenWorkspace(doc);
+        OnProjectCreated(path);
+        return path;
+    }
+
+    /// <summary>Records that a tutorial has been finished (it gets a tick in the Learn window).</summary>
+    public void MarkTutorialCompleted(string id)
+    {
+        if (!Settings.HasCompletedTutorial(id)) ApplySettings(Settings.WithCompletedTutorial(id), quiet: true);
+        Start.RaiseTutorialState();
+    }
+
+    /// <summary>Removes a project from the recent list (after it was deleted).</summary>
+    public void ForgetRecentProject(string path)
+    {
+        try
+        {
+            Services.Database.RemoveRecentProject(path);
+        }
+        catch (Exception ex)
+        {
+            Services.Diagnostics.Error("Updating the recent projects list failed", ex);
+        }
+        Start.Refresh();
+    }
+
+    /// <summary>Opens the Learn window (tutorials, example project, shortcuts).</summary>
+    [RelayCommand]
+    private void ShowLearn() => Services.Dialogs.ShowDialog(new LearnViewModel(this));
+
+    /// <summary>Starts the "Create your first Gantt chart" walkthrough.</summary>
+    [RelayCommand]
+    private void StartFirstChartTutorial() => Tutorial.Start(GanttStudio.ViewModels.Tutorial.TutorialLibrary.FirstChart);
 
     private void ApplyNewProjectDefaults(Project project)
     {
@@ -924,7 +1000,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void ShowAbout() => Services.Dialogs.ShowDialog(new AboutViewModel { DataFolder = Services.Database.Folder });
+    private void ShowAbout() => Services.Dialogs.ShowDialog(new AboutViewModel(Services.Shell) { DataFolder = Services.Database.Folder });
 
     [RelayCommand]
     private void ShowShortcuts() => Services.Dialogs.ShowDialog(new ShortcutsViewModel());
