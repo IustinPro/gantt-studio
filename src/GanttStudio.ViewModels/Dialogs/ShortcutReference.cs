@@ -62,7 +62,13 @@ public sealed partial class AboutViewModel : DialogViewModel
     public string AppName => Core.AppInfo.Name;
     public string Version => $"Version {Core.AppInfo.Version}";
     public string Description => "Create and customise Gantt charts, and export them as PDF, images or spreadsheets.";
-    public string Copyright => "Copyright © 2026 the Gantt Studio contributors. Released under the MIT licence.";
+    public string Copyright => "Copyright © 2026 the Gantt Studio contributors.";
+
+    /// <summary>What the licence (MIT with the Commons Clause) allows, in plain words.</summary>
+    public string LicenceSummary =>
+        "Free to use for any purpose, including work and client projects, and free to copy, change and share. " +
+        "Selling it, or charging for a product or service that is mainly Gantt Studio, is not allowed. " +
+        "To ask for permission, get in touch through the GitHub page.";
     public string RepositoryText => RepositoryUrl.Replace("https://", string.Empty, StringComparison.Ordinal);
     public IReadOnlyList<Shortcut> Shortcuts => ShortcutReference.All;
     public string DataFolder { get; init; } = string.Empty;

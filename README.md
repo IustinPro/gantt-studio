@@ -104,4 +104,8 @@ The product name lives in two places: `ProductDisplayName` / `AppExecutableName`
 
 ## Licence
 
-Gantt Studio is released under the [MIT licence](LICENSE). It includes third-party components under their own licences; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The same list is in the application under **Help → About and credits**.
+Gantt Studio is free to use for any purpose, including work and client projects, and you may copy, change and share it. **Selling it is not allowed**: nobody may sell Gantt Studio, or charge for a product or service that is mainly Gantt Studio. To ask for permission, get in touch through this repository.
+
+Formally, it is released under the [MIT licence with the Commons Clause](LICENSE). This makes it *source-available* rather than "open source" in the strict sense, because that term requires allowing commercial sale.
+
+It includes third-party components under their own licences; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The same list is in the application under **Help → About and credits**.

@@ -1,8 +1,9 @@
 # Third-party notices
 
 Gantt Studio includes the following third-party software. Each component is
-distributed under its own licence, reproduced below. Gantt Studio itself is
-released under the MIT licence (see `LICENSE`).
+distributed under its own licence, reproduced below; those licences are not
+changed by Gantt Studio's own licence. Gantt Studio itself is released under
+the MIT licence with the Commons Clause (see `LICENSE`).
 
 | Component | Used for | Licence |
 |---|---|---|

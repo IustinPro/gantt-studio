@@ -1,3 +1,17 @@
+## Gantt Studio 1.1.1
+
+**Licence change.** Gantt Studio is now released under the MIT licence with the Commons Clause:
+
+- Free to use for any purpose, including work and client projects.
+- Free to copy, change and share.
+- Not allowed: selling Gantt Studio, or charging for a product or service that is mainly Gantt Studio. To ask for permission, get in touch through the project's GitHub page.
+
+Help → About and credits explains this in plain words. Nothing else changed since 1.1.0.
+
+**Download:** `GanttStudio.exe` runs as-is on 64-bit Windows 10 or 11, with no installation or .NET runtime required.
+
+---
+
 ## Gantt Studio 1.1.0
 
 A redesign of the main window, a guided tutorial for new users, and work on reliability and speed.
@@ -26,6 +40,6 @@ A redesign of the main window, a guided tutorial for new users, and work on reli
 - Zooming and resizing columns no longer recalculate the plan; editing large plans is several times faster.
 
 **Credits and licence**
-- Help → About and credits lists the source code, licence (MIT) and the third-party software the application is built with.
+- Help → About and credits lists the source code, the licence and the third-party software the application is built with.
 
 **Download:** `GanttStudio.exe` runs as-is on 64-bit Windows 10 or 11, with no installation or .NET runtime required.
