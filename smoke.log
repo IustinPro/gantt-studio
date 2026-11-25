@@ -1,0 +1,26 @@
+23:50:11.829 Smoke test started. OS: Microsoft Windows NT 10.0.26100.0, .NET 10.0.15
+23:50:12.730      273 resources checked (light), 0 failed
+23:50:12.826 OK   resources (light) (107 ms)
+23:50:13.278 OK   start screen (451 ms)
+23:50:14.566 OK   open sample (1150 ms)
+23:50:16.059 OK   select task + properties (1460 ms)
+23:50:17.981 OK   format panel (1921 ms)
+23:50:20.385 OK   zoom levels (2403 ms)
+23:50:22.765 OK   editing (2379 ms)
+23:50:23.406 OK   critical path and baseline (639 ms)
+23:50:24.204 OK   filter (797 ms)
+23:50:25.163 OK   second sheet (959 ms)
+23:50:26.307 OK   presentation mode (1143 ms)
+23:50:27.189      273 resources checked (dark), 0 failed
+23:50:29.623 OK   dark theme (3315 ms)
+23:50:41.894 OK   dialogs (12271 ms)
+23:50:42.964 OK   exports (1068 ms)
+23:50:44.884 OK   save and reopen (1920 ms)
+23:50:57.390 OK   first-chart tutorial (12446 ms)
+23:50:59.824 OK   window sizes (2434 ms)
+23:51:00.094      opened 2000-row project in 177 ms (loaded in the background)
+23:51:00.432      edit + refresh of 2000 rows took 37 ms
+23:51:00.477      20 zoom steps with redraw took 44 ms
+23:51:00.938 OK   large project performance (1113 ms)
+23:51:00.939 Binding errors: 0 distinct
+23:51:00.944 SMOKE TEST PASSED
