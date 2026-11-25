@@ -507,6 +507,9 @@ internal static class SmokeTest
         Write($"Binding errors: {bindingErrors.Count} distinct");
         foreach (var (message, count) in bindingErrors.OrderByDescending(e => e.Value).Take(60))
             Write($"  [{count}x] {message}");
+        // A binding error means a control is silently not connected to its data (e.g. a button with
+        // no command, or a banner that never hides), so any binding error fails the run.
+        if (bindingErrors.Count > 0) Failures.Add($"{bindingErrors.Count} distinct binding errors");
         Write(Failures.Count == 0 ? "SMOKE TEST PASSED" : $"SMOKE TEST FAILED ({Failures.Count} failures)");
         _log?.Flush();
         Application.Current.Shutdown(Failures.Count == 0 ? 0 : 1);

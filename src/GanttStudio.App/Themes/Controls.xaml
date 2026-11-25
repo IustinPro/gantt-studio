@@ -368,6 +368,7 @@
         <Setter Property="Padding" Value="9,6" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -877,6 +878,7 @@
         <Setter Property="Height" Value="32" />
         <Setter Property="Margin" Value="0,1" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -901,6 +903,7 @@
         <Setter Property="Foreground" Value="{DynamicResource Text.Primary}" />
         <Setter Property="Padding" Value="10,8" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -1167,4 +1170,9 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- WPF's built-in item styles bind their alignment to the parent ItemsControl, which fails (harmlessly,
+         but noisily) while a container is being created. Setting the values here replaces those bindings. -->
+    <Style TargetType="ListBoxItem" BasedOn="{StaticResource ListBoxItem.Plain}" />
+    <Style TargetType="ComboBoxItem" BasedOn="{StaticResource ComboBoxItem.Base}" />
 </ResourceDictionary>
