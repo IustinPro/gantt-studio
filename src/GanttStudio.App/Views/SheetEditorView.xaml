@@ -215,7 +215,7 @@
 
         <!-- ============================================================ example project banner -->
         <Border Background="{DynamicResource Accent.Soft}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="0,0,0,1" Padding="14,7"
-                Visibility="{Binding Workspace.IsExample, Converter={StaticResource BoolToVis}}">
+                Visibility="{Binding Shell.Workspace.IsExample, Converter={StaticResource BoolToVis}}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Link}" Content="Save a copy to keep it" Command="{Binding Shell.SaveAsCommand}" FontSize="12.5" />
                 <TextBlock Style="{StaticResource Icon}" Text="{StaticResource Icon.Info}" FontSize="12" Foreground="{DynamicResource Accent.Text}" Margin="0,0,10,0" />

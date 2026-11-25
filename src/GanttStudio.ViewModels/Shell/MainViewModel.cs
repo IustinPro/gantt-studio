@@ -133,7 +133,35 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(RedoToolTip));
     }
 
-    partial void OnIsSidebarVisibleChanged(bool value) => PersistLayout();
+    private bool _sidebarAutoHidden;
+    private bool _changingSidebarAutomatically;
+
+    partial void OnIsSidebarVisibleChanged(bool value)
+    {
+        if (_changingSidebarAutomatically) return;
+        _sidebarAutoHidden = false; // the user's own choice
+        PersistLayout();
+    }
+
+    /// <summary>
+    /// Hides the project panel while the window is too narrow for the timeline, and brings it back
+    /// when there is room again. This never changes the remembered preference.
+    /// </summary>
+    public void AutoHideSidebar(bool hide)
+    {
+        if (hide == !IsSidebarVisible) return;
+        if (!hide && !_sidebarAutoHidden) return; // only restore what was hidden automatically
+        _changingSidebarAutomatically = true;
+        try
+        {
+            IsSidebarVisible = !hide;
+            _sidebarAutoHidden = hide;
+        }
+        finally
+        {
+            _changingSidebarAutomatically = false;
+        }
+    }
     partial void OnIsInspectorVisibleChanged(bool value) => PersistLayout();
 
     private void PersistLayout()

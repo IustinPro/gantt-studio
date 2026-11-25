@@ -158,6 +158,7 @@ public sealed partial class TutorialViewModel : ObservableObject, IDisposable
         if (Step?.DoItForMe is not { } action) return;
         try
         {
+            _main.Workspace?.ActiveSheet?.RequestEndEdit(); // finish any cell the user was typing in first
             action(_context);
         }
         catch (Exception ex)
@@ -183,8 +184,8 @@ public sealed partial class TutorialViewModel : ObservableObject, IDisposable
         }
         _doneAtEntry = _completedSteps.Contains(StepIndex) || CheckDone();
         StepIsDone = _doneAtEntry;
-        OnPropertyChanged(nameof(IsWaiting));
-        OnPropertyChanged(nameof(CanDoItForMe));
+        // Refresh everything the card shows: the index may not have changed (restarting at step 1).
+        OnPropertyChanged(string.Empty);
         StepChanged?.Invoke(this, EventArgs.Empty);
     }
 

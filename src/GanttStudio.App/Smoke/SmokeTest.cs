@@ -25,6 +25,32 @@ namespace GanttStudio.App.Smoke;
 /// Drives the real UI through the main workflows, captures screenshots of every major
 /// screen and dialog, exports every format, and exits with code 0 on success or 1 on failure.
 /// </summary>
+/// <summary>Collects WPF data-binding errors during the smoke run (they are otherwise silent).</summary>
+internal sealed class BindingErrorListener : TraceListener
+{
+    public static readonly BindingErrorListener Instance = new();
+    private readonly Dictionary<string, int> _errors = new(StringComparer.Ordinal);
+
+    public IReadOnlyDictionary<string, int> Errors => _errors;
+
+    public static void Attach()
+    {
+        PresentationTraceSources.Refresh();
+        PresentationTraceSources.DataBindingSource.Listeners.Add(Instance);
+        PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
+    }
+
+    public override void Write(string? message) { }
+
+    public override void WriteLine(string? message)
+    {
+        if (string.IsNullOrEmpty(message)) return;
+        // Keep the useful part: the property path and the target element, not the object ids.
+        var key = System.Text.RegularExpressions.Regex.Replace(message, @"HashCode=\d+", "HashCode=…");
+        _errors[key] = _errors.GetValueOrDefault(key) + 1;
+    }
+}
+
 internal static class SmokeTest
 {
     private static string _dir = string.Empty;
@@ -33,6 +59,7 @@ internal static class SmokeTest
 
     public static void Start(MainWindow window, MainViewModel main, string dir)
     {
+        BindingErrorListener.Attach();
         _dir = Path.GetFullPath(dir);
         Directory.CreateDirectory(_dir);
         _log = new StreamWriter(Path.Combine(_dir, "smoke.log")) { AutoFlush = true };
@@ -476,6 +503,10 @@ internal static class SmokeTest
             Shot(Root(window), "41-large-project");
         });
 
+        var bindingErrors = BindingErrorListener.Instance.Errors;
+        Write($"Binding errors: {bindingErrors.Count} distinct");
+        foreach (var (message, count) in bindingErrors.OrderByDescending(e => e.Value).Take(60))
+            Write($"  [{count}x] {message}");
         Write(Failures.Count == 0 ? "SMOKE TEST PASSED" : $"SMOKE TEST FAILED ({Failures.Count} failures)");
         _log?.Flush();
         Application.Current.Shutdown(Failures.Count == 0 ? 0 : 1);

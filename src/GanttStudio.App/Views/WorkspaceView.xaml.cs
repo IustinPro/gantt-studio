@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using GanttStudio.ViewModels.Editor;
@@ -7,9 +8,29 @@ namespace GanttStudio.App.Views;
 
 public partial class WorkspaceView : UserControl
 {
+    /// <summary>Below this many pixels for the editor, the project panel tucks itself away.</summary>
+    private const double MinEditorWidth = 560;
+    private bool? _wasNarrow;
+
     public WorkspaceView()
     {
         InitializeComponent();
+        SizeChanged += (_, _) => UpdateNarrowLayout();
+    }
+
+    /// <summary>
+    /// When the window becomes too narrow for the timeline, the project panel is hidden; when it
+    /// becomes wide enough again, it comes back. Only the change across the limit acts, so a panel
+    /// the user shows or hides in between is left as they chose.
+    /// </summary>
+    private void UpdateNarrowLayout()
+    {
+        if (DataContext is not WorkspaceViewModel { Shell: { } shell } || ActualWidth <= 0) return;
+        var inspector = shell.IsInspectorVisible ? shell.InspectorWidth : 0;
+        var narrow = ActualWidth - inspector - shell.SidebarWidth < MinEditorWidth;
+        if (narrow == _wasNarrow) return;
+        _wasNarrow = narrow;
+        shell.AutoHideSidebar(narrow);
     }
 
     private void PanelResized(object? sender, EventArgs e)

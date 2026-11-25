@@ -444,4 +444,31 @@ public sealed class StabilityTests : IDisposable
         _app.Main.SaveCommand.Execute(null);
         Assert.False(_app.Main.Workspace!.IsDirty);
     }
+
+    [Fact]
+    public void Narrow_windows_hide_the_project_panel_without_changing_the_saved_preference()
+    {
+        NewProject("Narrow");
+        var main = _app.Main;
+        Assert.True(main.IsSidebarVisible);
+        main.AutoHideSidebar(true);
+        Assert.False(main.IsSidebarVisible);
+        Assert.True(main.Settings.ShowSidebar, "the remembered preference is unchanged");
+        main.AutoHideSidebar(false);
+        Assert.True(main.IsSidebarVisible);
+
+        // A panel the user hid themselves is not brought back automatically.
+        main.IsSidebarVisible = false;
+        Assert.False(main.Settings.ShowSidebar);
+        main.AutoHideSidebar(false);
+        Assert.False(main.IsSidebarVisible);
+
+        // Showing it while auto-hidden is the user's choice and is remembered.
+        main.IsSidebarVisible = true;
+        main.AutoHideSidebar(true);
+        main.IsSidebarVisible = true;
+        Assert.True(main.Settings.ShowSidebar);
+        main.AutoHideSidebar(false);
+        Assert.True(main.IsSidebarVisible);
+    }
 }

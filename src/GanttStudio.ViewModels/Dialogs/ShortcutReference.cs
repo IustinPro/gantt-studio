@@ -12,7 +12,7 @@ public static class ShortcutReference
         new("Ctrl+S", "Save", "File"),
         new("Ctrl+Shift+S", "Save as", "File"),
         new("Ctrl+E", "Export", "File"),
-        new("Ctrl+P", "Print preview", "File"),
+        new("Ctrl+P", "Print", "File"),
         new("Ctrl+Z", "Undo", "Edit"),
         new("Ctrl+Y / Ctrl+Shift+Z", "Redo", "Edit"),
         new("Ctrl+C / Ctrl+X / Ctrl+V", "Copy, cut and paste rows", "Edit"),
@@ -36,10 +36,11 @@ public static class ShortcutReference
         new("Shift+Mouse wheel", "Scroll the timeline sideways", "View"),
         new("Ctrl+0", "Fit the project in view", "View"),
         new("Ctrl+T", "Go to today", "View"),
-        new("Ctrl+B", "Show or hide the sidebar", "View"),
+        new("Ctrl+B", "Show or hide the project panel", "View"),
         new("Ctrl+I", "Show or hide the properties panel", "View"),
         new("F11", "Full-screen chart", "View"),
         new("F5", "Presentation mode", "View"),
+        new("Esc", "Leave presentation mode or full screen", "View"),
         new("F1", "Keyboard shortcuts", "Help"),
     ];
 }

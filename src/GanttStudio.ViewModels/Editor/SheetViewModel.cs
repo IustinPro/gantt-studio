@@ -123,6 +123,11 @@ public sealed partial class SheetViewModel : ObservableObject, IDisposable
 
     public event EventHandler<DateScrollRequest>? ScrollToDateRequested;
 
+    /// <summary>The view should finish (commit) a cell edit in progress, e.g. before an automatic change.</summary>
+    public event EventHandler? EndEditRequested;
+
+    internal void RequestEndEdit() => EndEditRequested?.Invoke(this, EventArgs.Empty);
+
     // ------------------------------------------------------------------ refresh
 
     private bool _refreshPending;

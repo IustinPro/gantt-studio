@@ -115,6 +115,7 @@ public partial class SheetEditorView : UserControl
             _vm.SelectionChanged -= OnVmSelectionChanged;
             _vm.ScrollIntoViewRequested -= OnScrollIntoView;
             _vm.EditRequested -= OnEditRequested;
+            _vm.EndEditRequested -= OnEndEditRequested;
             _vm.PropertyChanged -= OnVmPropertyChanged;
             _vm.Shell.PropertyChanged -= OnShellPropertyChanged;
         }
@@ -125,6 +126,7 @@ public partial class SheetEditorView : UserControl
         _vm.SelectionChanged += OnVmSelectionChanged;
         _vm.ScrollIntoViewRequested += OnScrollIntoView;
         _vm.EditRequested += OnEditRequested;
+        _vm.EndEditRequested += OnEndEditRequested;
         _vm.PropertyChanged += OnVmPropertyChanged;
         _vm.Shell.PropertyChanged += OnShellPropertyChanged;
         RebuildColumnsIfNeeded();
@@ -378,6 +380,11 @@ public partial class SheetEditorView : UserControl
     {
         if (_vm?.RowById(r.TaskId) is not { } row || !_vm.Rows.Contains(row)) return;
         TaskGrid.ScrollIntoView(row);
+    }
+
+    private void OnEndEditRequested(object? sender, EventArgs e)
+    {
+        if (_isEditing) TaskGrid.CommitEdit(DataGridEditingUnit.Row, true);
     }
 
     private void OnEditRequested(object? sender, RowRequest r)
